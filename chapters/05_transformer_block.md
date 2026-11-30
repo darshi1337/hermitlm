@@ -92,7 +92,72 @@ With the real 320-dimensional vectors from chapter 3, the same operation runs 32
 
 ---
 
-## The SwiGLU feed-forward network
+## From Swish to SwiGLU, step by step
+
+The feed-forward network uses **SwiGLU**. The name looks scary, but it is built from three simple
+ideas stacked on top of each other. This build-up follows
+[Carlos Roldán's bottom-up explainer](https://jcarlosroldan.com/post/348).
+
+### Step 1 — Why we need an activation function
+
+One linear layer computes `Wx + b`. Stack two of them and nothing new appears:
+
+$$ \Large \text{linear}(\text{linear}(x)) = W_2(W_1 x + b_1) + b_2 = W_2 W_1 x + W_2 b_1 + b_2 $$
+
+Two matrices multiplied together are still one matrix. Two bias vectors added together are still
+one bias vector. So a stack of linear layers collapses into a single linear layer, no matter how
+deep it is. We need something **non-linear** between layers to give the network real power.
+
+The classic fix is ReLU:
+
+$$ \Large \text{ReLU}(x) = \max(0, x) $$
+
+It is cheap, but for negative inputs its slope is exactly zero. A neuron stuck there stops
+learning — the "dead ReLU" problem. Sigmoid is another option:
+
+$$ \Large \sigma(x) = \frac{1}{1+e^{-x}} $$
+
+Sigmoid squashes any number into `(0, 1)`, which is handy for probabilities. But at very large
+positive or negative inputs its curve is almost flat, so its slope is nearly zero and learning
+slows down. That is the vanishing-gradient problem.
+
+### Step 2 — Swish
+
+Swish multiplies the input by a sigmoid-shaped gate:
+
+$$ \Large \text{swish}(x) = x\,\sigma(\beta x), \quad \sigma(z) = \frac{1}{1+e^{-z}} $$
+
+Here `β` can be learned. Set it near `0` and the function behaves almost linearly. Make it large
+and it resembles ReLU. In between, negative numbers keep a small non-zero slope instead of being
+flattened to zero, so gradients can still flow.
+
+HermitLM uses the fixed case `β = 1`. That version has its own name, **SiLU** (also called Swish-1):
+
+$$ \Large \text{silu}(x) = x\,\sigma(x) = \frac{x}{1+e^{-x}} $$
+
+So every time you see `F.silu`, read it as "Swish with `β = 1`".
+
+### Step 3 — GLU
+
+GLU stands for **Gated Linear Unit**. It applies two linear transforms and multiplies them:
+
+$$ \Large \text{GLU}(x) = (W x + b) \odot \sigma(V x + c) $$
+
+Think of `(Wx+b)` as the **value** and `σ(Vx+c)` as the **gate**. The gate is a number between 0
+and 1 that the network learns. A gate near 0 closes the tap; a gate near 1 lets the value through.
+The network learns both what to carry and when to open the tap.
+
+### Step 4 — SwiGLU
+
+SwiGLU is a portmanteau of Swish and GLU: use a Swish gate instead of a sigmoid gate.
+
+$$ \Large \text{SwiGLU}(x) = (W x + b) \odot \text{swish}(V x + c) $$
+
+The gate is no longer limited to `(0, 1)` — it can also carry a small negative signal. That extra
+freedom is one reason SwiGLU often learns better than a plain sigmoid-gated GLU. The original
+paper jokingly admits there is no clean proof why it works; empirically it just does.
+
+### How HermitLM writes it
 
 `model.py:40-52`:
 
@@ -112,19 +177,18 @@ With the real 320-dimensional vectors from chapter 3, the same operation runs 32
 52:         return self.dropout(self.w3(F.silu(self.w2(x)) * self.w1(x)))
 ```
 
-The formula is:
-
-$$ \Large \text{FFN}(x) = w_3\left(\text{silu}(w_2 x) \odot w_1 x\right) $$
+$$ \Large \text{FFN}(x) = w_3\left(w_1 x \odot \text{silu}(w_2 x)\right) $$
 
 | Symbol | Shape | Role |
 |---|---|---|
-| `w1(x)` | `(B, T, 800)` | the **gate** input |
-| `w2(x)` | `(B, T, 800)` | the value input |
-| `silu(z)` | `(B, T, 800)` | `z / (1 + exp(−z))` |
-| `⊙` | element-wise product | decide what passes |
+| `w1(x)` | `(B, T, 800)` | the **value**, `(Wx+b)` in the GLU formula |
+| `w2(x)` | `(B, T, 800)` | the gate input, `(Vx+c)` |
+| `silu(w2 x)` | `(B, T, 800)` | the Swish gate with `β = 1` |
+| `⊙` | element-wise product | open or close each value channel |
 | `w3(·)` | `(B, T, 320)` | project back to `d_model` |
 
-SwiGLU uses **three** matrices where a classic ReLU FFN uses two. That costs 50% more parameters in the FFN but often learns better gating.
+SwiGLU uses **three** matrices where a classic ReLU FFN uses two. That costs 50% more parameters
+in the FFN but usually pays off in better gating.
 
 ### SiLU worked example
 
@@ -132,21 +196,23 @@ For `z = 0.8`:
 
 $$ \Large \text{silu}(0.8) = \frac{0.8}{1 + e^{-0.8}} = \frac{0.8}{1 + 0.4493} = \frac{0.8}{1.4493} = 0.5521 $$
 
-For `z = −0.5`:
+For `z = -0.5`:
 
 $$ \Large \text{silu}(-0.5) = \frac{-0.5}{1 + e^{0.5}} = \frac{-0.5}{1 + 1.6487} = \frac{-0.5}{2.6487} = -0.1888 $$
 
-SiLU is smooth and lets small negative values through, unlike ReLU which clamps them to zero.
+SiLU is smooth and lets a small negative value through, unlike ReLU which clamps it to zero.
 
 ### A two-dimensional toy FFN
 
-Let `w1(x) = [0.5, −1.0]`, `w2(x) = [0.8, 0.4]`:
+Let the value vector be `w1(x) = [0.5, -1.0]` and the gate input be `w2(x) = [0.8, 0.4]`:
 
 $$ \Large \text{silu}(w_2 x) = [\text{silu}(0.8), \text{silu}(0.4)] = [0.5521, 0.2395] $$
 
 $$ \Large \text{gate product} = [0.5 \times 0.5521, -1.0 \times 0.2395] = [0.2761, -0.2395] $$
 
-The second component is suppressed by the gate. With real matrices the same thing happens across 800 channels.
+The first gate is a little over half open, so it passes about half of `0.5`. The second gate is
+only about 24% open, so the value `-1.0` becomes `-0.2395`. With real matrices the same thing
+happens across 800 channels.
 
 ---
 

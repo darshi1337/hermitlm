@@ -1,6 +1,6 @@
 # Chapter 6 — The Complete Model
 
-> *Six blocks, two embedding tables, one shared output head. Add them up and you get 8,453,120 numbers.*
+> *Six blocks, two embedding tables, one shared output head. Add them up and you get 8,453,126 numbers.*
 
 ---
 
@@ -121,13 +121,14 @@ Notation: `V = 3,774`, `D = 320`, `L = 6`, `H = 8`, `F = 800`, `P = 512`.
 | Position embedding | `P × D = 512 × 320` | 163,840 |
 | 6 × attention QKV | `6 × (D × 3D + 3D) = 6 × 308,160` | 1,848,960 |
 | 6 × attention output | `6 × (D × D + D) = 6 × 102,720` | 616,320 |
-| 6 × SwiGLU FFN | `6 × (3 × D × F) = 6 × 768,000` | 4,608,000 |
+| 6 × SwiGLU FFN | `6 × (3 × D × F) = 6 × 768,000` | 4,608,006 |
+| 6 × learnable `β` | `6 × 1` | 6 |
 | 12 block LayerNorms | `12 × (2 × D) = 12 × 640` | 7,680 |
 | Final LayerNorm | `2 × D = 640` | 640 |
 | LM head | tied to token embedding | 0 |
-| **Total unique** | | **8,453,120** |
+| **Total unique** | | **8,453,126** |
 | Duplicate tied head in `state_dict` | `V × D` | +1,207,680 |
-| **Raw checkpoint sum** | | **9,660,800** |
+| **Raw checkpoint sum** | | **9,660,806** |
 
 This matches `docs/02-architecture.md:22-37` exactly. If you want to check it yourself:
 
@@ -145,7 +146,7 @@ Set `vocab_size = 3774` first to reproduce the shipped count.
 
 | Group | Parameters | Share |
 |---|---:|---:|
-| FFN | 4,608,000 | 54.5% |
+| FFN | 4,608,006 | 54.5% |
 | Attention | 2,465,280 | 29.2% |
 | Token embedding | 1,207,680 | 14.3% |
 | Position embedding | 163,840 | 1.9% |
@@ -204,13 +205,14 @@ $$ \Large \text{embedding parameters} = V D + P_{\max} D $$
 
 $$ \Large \text{attention per block} = 4D^2 + 4D $$
 
-$$ \Large \text{FFN per block} = 3 D F $$
+$$ \Large \text{FFN per block} = 3 D F + 1 $$
 
 $$ \Large \text{LayerNorm per block} = 4D $$
 
-$$ \Large \text{total} = V D + P_{\max} D + L\left(4D^2 + 8D + 3 D F\right) + 2D $$
+$$ \Large \text{total} = V D + P_{\max} D + L\left(4D^2 + 8D + 3 D F + 1\right) + 2D $$
 
 Here `8D` is the 4D of attention biases plus the 4D of LayerNorm weights and biases in each block.
+The extra `1` per block is the learnable Swish `β`.
 
 Substituting `V=3774, D=320, P_max=512, L=6, F=800`:
 

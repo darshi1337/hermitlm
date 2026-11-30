@@ -78,7 +78,8 @@ def test_api_and_browser_read_the_same_stored_thresholds():
         assert key in artifact and key in web
         assert web[key] == pytest.approx(float(artifact[key]))
     assert web.get("threshold_coverage") == artifact.get("threshold_coverage")
-    assert web["schema_version"] == 3
+    assert web["schema_version"] == artifact["schema_version"] == 3
+    assert web["checkpoint_sha256"] == artifact["checkpoint_sha256"]
     assert web["chosen_layer"] == artifact["chosen_layer"]
     assert web["head_layer"] == web["chosen_layer"]
     assert web["thresholds"] == artifact["thresholds"]

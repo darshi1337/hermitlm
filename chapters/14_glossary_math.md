@@ -114,7 +114,7 @@ $$ \Large \frac{\partial}{\partial x}\left(x+f(x)\right) = I + \frac{\partial f}
 
 $$ \Large \text{logits} = \text{output head}\left(\text{final norm}\left(\text{block}_6\left(\ldots \text{block}_1(h_0)\right)\right)\right) $$
 
-$$ \Large P = V D + P_{\max} D + L\left(4D^2 + 8D + 3 D F\right) + 2D $$
+$$ \Large P = V D + P_{\max} D + L\left(4D^2 + 8D + 3 D F + 1\right) + 2D $$
 
 Here `8D` is 4D of attention biases plus 4D of LayerNorm weights and biases per block.
 
@@ -264,13 +264,14 @@ $$ \Large \text{paired CI} = \text{bootstrap distribution of }(\text{stat}_b-\te
 | Position embedding | 512 × 320 | 163,840 |
 | 6 × attention QKV | 6 × (320×960 + 960) | 1,848,960 |
 | 6 × attention output | 6 × (320×320 + 320) | 616,320 |
-| 6 × SwiGLU FFN | 6 × 3 × 320 × 800 | 4,608,000 |
+| 6 × SwiGLU FFN | 6 × 3 × 320 × 800 | 4,608,006 |
+| 6 × learnable `β` | 6 × 1 | 6 |
 | 12 block LayerNorms | 12 × 640 | 7,680 |
 | Final LayerNorm | 640 | 640 |
 | LM head | tied | 0 |
-| **Unique total** | | **8,453,120** |
+| **Unique total** | | **8,453,126** |
 | Duplicate tied weight | 3,774 × 320 | 1,207,680 |
-| **Raw checkpoint** | | **9,660,800** |
+| **Raw checkpoint** | | **9,660,806** |
 
 ---
 

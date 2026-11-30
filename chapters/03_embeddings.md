@@ -44,7 +44,7 @@ With the shipped config:
 | `pos_emb` | 512 × 320 | 163,840 | 512 × 320 |
 | **Both** | — | **1,371,520** | 1,207,680 + 163,840 |
 
-That is 16.2% of all 8,453,120 parameters. Chapter 6 accounts for the other 83.8%.
+That is 16.2% of all 8,453,126 parameters. Chapter 6 accounts for the other 83.8%.
 
 ---
 
@@ -163,7 +163,7 @@ The cost: `param_count()` must count unique tensors. `model.py:208-209` does exa
 209:        return sum(p.numel() for p in self.parameters())
 ```
 
-PyTorch returns the tied weight once, so the answer is 8,453,120, not 9,660,800.
+PyTorch returns the tied weight once, so the answer is 8,453,126, not 9,660,806.
 
 ---
 

@@ -131,11 +131,12 @@ Here `β` can be learned. Set it near `0` and the function behaves almost linear
 and it resembles ReLU. In between, negative numbers keep a small non-zero slope instead of being
 flattened to zero, so gradients can still flow.
 
-HermitLM uses the fixed case `β = 1`. That version has its own name, **SiLU** (also called Swish-1):
+The case `β = 1` has its own name, **SiLU** (also called Swish-1):
 
 $$ \Large \text{silu}(x) = x\,\sigma(x) = \frac{x}{1+e^{-x}} $$
 
-So every time you see `F.silu`, read it as "Swish with `β = 1`".
+HermitLM starts each block's `β` at `1.0` but makes it **learnable**, so the network can adjust
+the sharpness during training. At the starting value, `swish_β` is exactly SiLU.
 
 ### Step 3 — GLU
 
@@ -177,15 +178,22 @@ paper jokingly admits there is no clean proof why it works; empirically it just 
 52:         return self.dropout(self.w3(F.silu(self.w2(x)) * self.w1(x)))
 ```
 
-$$ \Large \text{FFN}(x) = w_3\left(w_1 x \odot \text{silu}(w_2 x)\right) $$
+$$ \Large \text{swish}_{\beta}(g) = g\,\sigma(\beta g) $$
+
+$$ \Large \text{FFN}(x) = w_3\left(w_1 x \odot \text{swish}_{\beta}(w_2 x)\right) $$
 
 | Symbol | Shape | Role |
 |---|---|---|
 | `w1(x)` | `(B, T, 800)` | the **value**, `(Wx+b)` in the GLU formula |
 | `w2(x)` | `(B, T, 800)` | the gate input, `(Vx+c)` |
-| `silu(w2 x)` | `(B, T, 800)` | the Swish gate with `β = 1` |
+| `β` | scalar | learnable sharpness, initialised to `1.0` per block |
+| `swish_β(w2 x)` | `(B, T, 800)` | the Swish gate; at `β = 1` this is exactly SiLU |
 | `⊙` | element-wise product | open or close each value channel |
 | `w3(·)` | `(B, T, 320)` | project back to `d_model` |
+
+The old code used a fixed `F.silu`. Here `β` is a real parameter, so training can reshape the
+gate. It starts at `1.0`, which means the migrated checkpoint behaves exactly as before; the
+worked examples below still use SiLU arithmetic.
 
 SwiGLU uses **three** matrices where a classic ReLU FFN uses two. That costs 50% more parameters
 in the FFN but usually pays off in better gating.
@@ -227,10 +235,11 @@ happens across 800 channels.
 | FFN `w1` | 320 × 800 | 256,000 |
 | FFN `w2` | 320 × 800 | 256,000 |
 | FFN `w3` | 800 × 320 | 256,000 |
-| **One block** | sum | **1,180,160** |
-| **Six blocks** | 6 × 1,180,160 | **7,080,960** |
+| FFN `β` | 1 scalar | 1 |
+| **One block** | sum | **1,180,161** |
+| **Six blocks** | 6 × 1,180,161 | **7,080,966** |
 
-The FFN dominates: 4,608,000 of the 7,080,960 block parameters, or 65%.
+The FFN dominates: 4,608,006 of the 7,080,966 block parameters, or 65%.
 
 ---
 

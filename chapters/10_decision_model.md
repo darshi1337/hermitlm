@@ -355,7 +355,7 @@ Other shipped template numbers:
 
 `hermitlm/tools/artifacts.py:27-51,54-97` stores and verifies SHA-256 hashes of three things:
 
-$$ \Large \text{checkpoint fingerprint} = \texttt{c52c0f23}\ldots $$
+$$ \Large \text{checkpoint fingerprint} = \texttt{94715ef6}\ldots $$
 
 $$ \Large \text{tokenizer fingerprint} = \texttt{2cb03484}\ldots $$
 
@@ -395,7 +395,7 @@ $$ \Large \text{tool head parameters} = 4 \times 320 + 4 = 1{,}284 $$
 
 $$ \Large \text{probe total} = 2{,}247+642+6{,}741+1{,}284 = 10{,}914 $$
 
-That is 0.13% of the 8,453,120-parameter chat model.
+That is 0.13% of the 8,453,126-parameter chat model.
 
 ### Probe artifact size
 

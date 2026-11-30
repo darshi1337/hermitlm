@@ -9,7 +9,7 @@ pip install onnx onnxscript onnxruntime
 pip install torch --index-url https://download.pytorch.org/whl/xpu
 # NVIDIA CUDA instead: pip install torch --index-url https://download.pytorch.org/whl/cu121
 
-pytest tests/          # 111 passed, 2 skipped
+pytest tests/          # 115 passed, 2 skipped
 ruff check .           # clean
 python -m hermitlm.tools.check
 ```

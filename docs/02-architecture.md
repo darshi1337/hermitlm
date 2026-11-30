@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Parameters | 8.45M (8,453,120) |
+| Parameters | 8.45M (8,453,126) |
 | Layers | 6 transformer blocks |
 | Hidden dim (`d_model`) | 320 |
 | Attention heads | 8 (40 dims per head) |
@@ -27,11 +27,12 @@ Small causal transformer. Learned positions, standard attention, LayerNorm, weig
 | Position embedding | 512 × 320 | 163,840 |
 | 6 × attention QKV | 6 × (320 × 960 + 960) | 1,848,960 |
 | 6 × attention output | 6 × (320 × 320 + 320) | 616,320 |
-| 6 × SwiGLU FFN | 6 × (3 × 320 × 800) | 4,608,000 |
+| 6 × SwiGLU FFN | 6 × (3 × 320 × 800) | 4,608,006 |
+| 6 × learnable `β` | 6 × 1 | 6 |
 | 6 × block LayerNorms | 6 × (2 × 320 × 2) | 7,680 |
 | Final LayerNorm | 2 × 320 | 640 |
 | LM head | tied to token embedding | 0 |
-| **Total** | | **8,453,120** |
+| **Total** | | **8,453,126** |
 
-The raw checkpoint `state_dict` sums to 9,660,800 because it stores `lm_head.weight` a second
+The raw checkpoint `state_dict` sums to 9,660,806 because it stores `lm_head.weight` a second
 time; weight tying removes that duplicate 1,207,680-parameter matrix.

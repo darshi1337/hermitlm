@@ -114,7 +114,7 @@ One training row looks like this:
 
 | File | Size | What it holds |
 |---|---:|---|
-| `checkpoints/best_model.pt` | 33,838,453 bytes | Shipped SFT model, step 24,200, eval loss 0.6541 |
+| `checkpoints/best_model.pt` | 33,839,221 bytes | Shipped SFT model, step 24,200, eval loss 0.6541 |
 | `checkpoints/final_model.pt` | 34,126,593 bytes | Older 30,000-step run, vocab 2,831 |
 | `checkpoints/step_1000.pt` … `step_31000.pt` | ~32 MB each | Periodic saves |
 | `checkpoints/decision_probe.pt` | 96,233 bytes | 7-way, binary and 21-way linear heads |
@@ -194,7 +194,7 @@ Byte counts come from `stat` on the checked-in files.
 | uint8 ONNX | 9,215,272 bytes ÷ 1e6 | 9.22 MB decimal |
 | Size ratio | 36,282,163 ÷ 9,215,272 | 3.94× smaller |
 | Space saved | 1 − 9,215,272 ÷ 36,282,163 | 74.6% |
-| Checkpoint bytes per parameter | 33,838,453 ÷ 9,660,800 raw params | 3.50 bytes/param |
+| Checkpoint bytes per parameter | 33,839,221 ÷ 9,660,806 raw params | 3.50 bytes/param |
 | Training rows per batch | 95,000 ÷ 32 | 2,968.75 batches/epoch |
 
 The checkpoint stores float32 tensors plus optimizer-free metadata, which is why 4 bytes per parameter plus overhead is close to the file size.
@@ -210,7 +210,7 @@ pytest -q
 ruff check .
 ```
 
-The repository records 111 passed and 2 skipped tests. `python -m hermitlm.tools.check` validates token IDs, batch consistency, hidden layers, prompt-template hashes and artifact selection before a deploy.
+The repository records 115 passed and 2 skipped tests. `python -m hermitlm.tools.check` validates token IDs, batch consistency, hidden layers, prompt-template hashes and artifact selection before a deploy.
 
 ---
 

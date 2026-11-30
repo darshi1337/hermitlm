@@ -46,10 +46,16 @@ class FFN(nn.Module):
         self.w2 = nn.Linear(config.d_model, hidden, bias=False)
         self.w3 = nn.Linear(hidden, config.d_model, bias=False)
 
+        # Learnable Swish sharpness. At beta=1 this is exactly F.silu, so an
+        # identity-initialised checkpoint behaves identically to the old model.
+        self.beta = nn.Parameter(torch.tensor(1.0))
+
         self.dropout = nn.Dropout(config.dropout)
 
     def forward(self, x):
-        return self.dropout(self.w3(F.silu(self.w2(x)) * self.w1(x)))
+        gate = self.w2(x)
+        swish_gate = gate * torch.sigmoid(self.beta * gate)
+        return self.dropout(self.w3(swish_gate * self.w1(x)))
 
 class Block(nn.Module):
     def __init__(self, config):

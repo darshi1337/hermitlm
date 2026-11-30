@@ -26,7 +26,7 @@ Sometimes the crab does not know a fact. Then it raises a claw and asks a helper
 
 ```mermaid
 flowchart TD
-    A["User: 'hello crab'"] --> B["Tokenizer: IDs 1,81,53,530,170,2,53,1,82,53"]
+    A["User: 'hello crab'"] --> B["Tokenizer: IDs 1,81,53,528,170,2,53,1,82,53"]
     B --> C["Token + position embeddings (320 dims)"]
     C --> D["6 blocks: attention + SwiGLU"]
     D --> E["Final hidden state (320 dims)"]
@@ -38,6 +38,16 @@ flowchart TD
     I -->|"chat"| H
     H --> K["Reply: 'oh. it's you...'"]
 ```
+
+---
+
+## One token at a time
+
+A language model does not answer in whole sentences. It answers one token at a time. Given a prompt, it predicts the next token. It adds that token to the prompt and predicts again. After 80 steps, a short crab reply appears.
+
+The same rule drives training. During training, the model sees a prompt and the correct next token. The loss measures how much probability it gave that token. During chat, the runtime samples instead of reading a label.
+
+Training and chat share one objective: next-token prediction. They differ in one way. Training knows the answer. Chat must choose one.
 
 ---
 

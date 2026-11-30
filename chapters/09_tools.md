@@ -35,6 +35,16 @@ flowchart TD
 
 ---
 
+## Why a chat model needs helpers
+
+Generation only continues a pattern. It cannot fetch today's news or calculate `integrate x^2` reliably. A fact that arrived after training is invisible to the weights.
+
+A tool supplies a fresh answer. The router decides whether a message needs math, web search, the FAQ or no tool. It checks an explicit tag first, then keywords, then a small learned probe.
+
+The model still writes the final reply. The tool supplies raw material. This split keeps the 8M model small while letting it answer outside its training data.
+
+---
+
 ## The router code
 
 `hermitlm/tools/router.py:27-30` defines the patterns:

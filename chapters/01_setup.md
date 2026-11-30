@@ -23,6 +23,18 @@ flowchart TD
 
 ---
 
+## The tools, in plain words
+
+Python gives instructions. A list holds data. A function packages a repeated job. A class packages data with its jobs.
+
+A GPU paints many tiny tiles at the same time. A CPU paints them one by one. HermitLM defaults to the Intel Arc XPU for training and to CPU for chat. Set `HERMIT_TRAIN_DEVICE=cuda` on an NVIDIA machine.
+
+A virtual environment is a separate toolbox. One project gets its own tools, so versions do not clash. `pip` is the shop that fetches tools. PyTorch supplies tensors, neural-network layers and gradient tracking.
+
+Each library in `requirements.txt` has one job. `torch` runs the model. `tokenizers` loads the BPE file. `fastapi` serves chat over HTTP. The browser uses ONNX Runtime instead of PyTorch.
+
+---
+
 ## Install
 
 ```bash

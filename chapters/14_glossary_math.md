@@ -10,6 +10,26 @@ The earlier chapters were a guided tour. This chapter is the **map and the dicti
 
 ---
 
+## The full path, in one picture
+
+```mermaid
+flowchart LR
+A[text] --> B[BPE IDs]
+B --> C[token + position embeddings]
+C --> D[6 transformer blocks]
+D --> E[final norm]
+E --> F[logits]
+F --> G[temperature + top-k]
+G --> H[next token]
+D --> I[last hidden state]
+I --> J[probe heads]
+J --> K[intent, p_yes, score]
+```
+
+One forward pass serves two jobs. Logits pick the next token. The hidden state answers questions about intent and reply quality. Both paths use the same six blocks.
+
+---
+
 ## 1. Model hyperparameters
 
 From `checkpoints/config.json` and `hermitlm/config.py`:
@@ -68,7 +88,7 @@ From `checkpoints/config.json` and `hermitlm/config.py`:
 
 $$ \Large \text{chosen merge} = \arg\max_{a,b} \text{count}(a,b) $$
 
-$$ \Large \text{vocabulary size} = 3 + 52 + 3{,}719 = 3{,}766 $$
+$$ \Large \text{vocabulary size} = 3 + 52 + 3{,}711 = 3{,}766 $$
 
 $$ \Large \text{input tokens} = \text{ids}[0:-1] $$
 
@@ -100,9 +120,9 @@ $$ \Large \hat{x} = \frac{x-\mu}{\sqrt{\sigma^2+\varepsilon}} $$
 
 $$ \Large y = \gamma\hat{x} + \beta $$
 
-$$ \Large \text{silu}(z) = \frac{z}{1+e^{-z}} $$
+$$ \Large \text{swish}_\beta(z) = z\,\sigma(\beta z), \quad \beta_{\text{initial}} = 1 $$
 
-$$ \Large \text{FFN}(x) = w_3\left(\text{silu}(w_2 x) \odot w_1 x\right) $$
+$$ \Large \text{FFN}(x) = w_3\left(w_1 x \odot \text{swish}_{\beta}(w_2 x)\right) $$
 
 $$ \Large x \leftarrow x + \text{attention}(\text{norm}_1(x)) $$
 
@@ -118,9 +138,9 @@ $$ \Large P = V D + P_{\max} D + L\left(4D^2 + 8D + 3 D F + 1\right) + 2D $$
 
 Here `8D` is 4D of attention biases plus 4D of LayerNorm weights and biases per block.
 
-$$ \Large \text{unique parameters} = 8{,}453{,}120 $$
+$$ \Large \text{unique parameters} = 8{,}450{,}566 $$
 
-$$ \Large \text{raw state dict entries} = 9{,}660{,}800 $$
+$$ \Large \text{raw state dict entries} = 9{,}655{,}686 $$
 
 ### Chapter 7 — Training
 
@@ -320,7 +340,7 @@ $$ \Large \text{paired CI} = \text{bootstrap distribution of }(\text{stat}_b-\te
 | **Attention** | A weighted look-back over previous tokens. |
 | **Causal mask** | Blocks attention to future positions. |
 | **Pre-norm** | Normalize before a sublayer, then add a residual. |
-| **SwiGLU** | Gated feed-forward network using SiLU. |
+| **SwiGLU** | Gated feed-forward network using a learnable Swish gate. |
 | **Weight tying** | Sharing the embedding matrix with the output head. |
 | **Cross-entropy** | −log probability assigned to the correct token. |
 | **Perplexity** | exp(loss). Lower means less surprised. |
@@ -376,7 +396,7 @@ These are real. They are listed so you do not debug them twice.
 python - <<'PY'
 from hermitlm.config import HermitConfig
 from hermitlm.training.model import HermitLM
-c = HermitConfig(); c.vocab_size = 3774
+c = HermitConfig(); c.vocab_size = 3766
 m = HermitLM(c)
 print(m.param_count())   # 8453120
 PY

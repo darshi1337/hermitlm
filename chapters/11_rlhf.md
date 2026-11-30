@@ -28,6 +28,16 @@ flowchart TD
 
 ---
 
+## Prompting or fine-tuning?
+
+A prompt changes the input. The weights stay still. Fine-tuning changes the weights. The prompt can stay the same.
+
+HermitLM uses three stages. SFT teaches chat format and crab voice. PPO nudges the policy with a reward and a KL penalty. DPO teaches the same goal from pairs of replies.
+
+Each stage writes a checkpoint that loads in the same runtime. None of them changes the tokenizer or the 3,766-token vocabulary.
+
+---
+
 ## The persona reward
 
 `hermitlm/training/reward.py:111-125`:
@@ -219,6 +229,14 @@ Checkpoints appear at iterations 50, 100, 150, 200 plus `ppo_final.pt`, matching
 
 ---
 
+## Why DPO exists
+
+PPO needs rollouts, a value head and a reward scorecard. DPO removes those parts. It needs two replies per prompt: one chosen and one rejected.
+
+The frozen SFT model supplies a reference log-probability. The trained policy should raise the log-ratio for the chosen reply and lower it for the rejected one. The sigmoid loss does that in one step.
+
+Our margin filter keeps pairs whose score gap reaches 0.15. The `β` of 0.1 caps how far the policy drifts from the reference.
+
 ## DPO: Direct Preference Optimization
 
 DPO skips the value network and the rollout loop. It needs only pairs of replies: one chosen, one rejected.
@@ -366,6 +384,14 @@ $$ \Large \text{empty reply reward} = -3.0 $$
 $$ \Large \text{each break phrase penalty} = -3.0 $$
 
 ---
+
+## When to use each
+
+Use SFT first. The model must learn the prompt shape before any preference stage.
+
+Use PPO when a reward scorecard exists and exploration helps. It costs extra rollout steps. Use DPO when preference pairs are easier to collect. It costs less compute and has fewer moving parts.
+
+The shipped model uses SFT only. PPO and DPO checkpoints remain optional demos from an earlier run.
 
 ## Code you should remember
 

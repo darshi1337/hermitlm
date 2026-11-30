@@ -32,6 +32,22 @@ flowchart TD
 
 ---
 
+## The problem attention solves
+
+Older language models read left to right. By the time they reached `it`, the word `mat` was far in the past. Its information had faded. Attention lets every position look back at all earlier positions at once.
+
+The question is always the same. How much should this token care about each earlier token? The model answers with weights. A weight near 1 means "look here". A weight near 0 means "ignore".
+
+Our model asks that question eight times per block. Each head gets its own weights. The heads are concatenated and mixed again before the block ends.
+
+## Query, key and value
+
+A query asks what this token wants. A key says what a token offers. A value carries the information to pass along.
+
+The dot product of a query and a key gives a match score. A high score means the offer fits the question. Dividing by `√d_k` keeps scores in a range where softmax still has useful gradients. Softmax turns scores into weights. The weighted sum of values is the output.
+
+A party analogy helps. Each token enters a room with a question, a name tag and a gift. It compares its question with every name tag. Then it takes a weighted handful of gifts.
+
 ## The code, line by line
 
 `hermitlm/training/model.py:9-38`:
@@ -115,6 +131,12 @@ $$ \Large \text{Var}\left(\frac{q \cdot k}{\sqrt{d_{\text{head}}}}\right) = 1 $$
 In this model the embeddings start with σ = 0.02 (chapter 3), so raw scores are small at first. The scaling still matters as training grows the vector magnitudes.
 
 ---
+
+## Why many heads
+
+One head must compress all relationships into one weighted sum. It cannot track grammar in one part of the vector and topic in another at the same time.
+
+Eight heads give eight separate views. Each head has 40 dimensions. One head may follow what `it` refers to. Another may follow crab vocabulary. The block concatenates their outputs, so no view is lost.
 
 ## The causal mask
 
@@ -216,6 +238,12 @@ $$ \Large \text{out}_1 = [-0.0182, 0.4818, 0.2585, 0.1403] $$
 This 4-vector is the new representation of token 1 after this head. Eight heads compute eight such vectors, which are concatenated back into 320 dimensions.
 
 ---
+
+## The whole attention matrix
+
+For a 512-token prompt, one head computes a 512 by 512 score matrix. That is 262,144 scores. The causal mask sets the upper triangle to `−∞`, so only about half survive softmax.
+
+Eight heads compute eight such matrices. The work grows with the square of the sequence length. That is why long prompts cost more than short ones, even when the model is tiny.
 
 ## Math and calculations
 

@@ -29,6 +29,16 @@ flowchart TD
 
 ---
 
+## Why export at all
+
+A PyTorch checkpoint needs Python, PyTorch and the matching class definitions. A browser has none of those. ONNX writes the graph as a portable file with named inputs and outputs.
+
+The exporter saves two outputs. `logits` drives sampling. `last_hidden` feeds the probe head that reads intent. Both come from one forward pass.
+
+The page caches the quantized graph by hash. A new artifact gets a new cache key, so stale weights cannot linger.
+
+---
+
 ## ONNX export
 
 `scripts/export_onnx.py:22-46`:
@@ -87,6 +97,14 @@ Exported graph (inspected from the file itself):
 > The local `web/model.onnx` was exported from an older 2,831-vocabulary checkpoint. Deploy CI regenerates it from the current model. Chapter 1 notes this mismatch.
 
 ---
+
+## What quantization trades
+
+Float32 stores each weight in four bytes. uint8 stores it in one byte. Quantization divides the float range into 256 steps and stores an integer step for each weight.
+
+A scale and a zero-point rebuild an approximate float at run time. The error stays small for weights with a narrow range. The gain is a 3.94 times smaller download.
+
+Dynamic quantization fixes the integer weights offline and computes activation scales during inference. The browser pays a little arithmetic to save a lot of bandwidth.
 
 ## Dynamic quantization
 
@@ -162,7 +180,7 @@ Not every array shrinks 4×. LayerNorm scales, biases and scale/zero-point param
 | `options` | `["a","b","c","d","e","f","g"]` |
 | `fine_options` | 21 sorted fine labels |
 | `head7`, `head_bin`, `head21` | weight and bias matrices |
-| `temperature7`, `temperature_bin`, `temperature21` | 1.23006, 1.33109, 0.66384 |
+| `temperature7`, `temperature_bin`, `temperature21` | 0.07181, 0.11627, 60.09169 |
 | `head_yes`, `temperature_yes` | calibrated out-of-scope head |
 | `head_score`, `temperature_score` | 5-way reply-quality head |
 | `score_levels`, `score_thresholds`, `score_labels` | level centres, bucket edges and label tokens (`0`–`4`) |
@@ -293,6 +311,12 @@ $$ \Large 80 \text{ generated tokens} = 80 \text{ forward passes} $$
 $$ \Large \text{context length} = \min(\text{prompt length} + t, 512) $$
 
 ---
+
+## What the browser cannot do
+
+The browser does not train. It runs one forward pass per token and samples from the logits. The tokenizer file and probe JSON travel with the model.
+
+There is no Python process and no server call for chat generation. Web search and Wolfram still depend on live services. The file `web/model.quant.onnx` is the whole language model.
 
 ## Code you should remember
 

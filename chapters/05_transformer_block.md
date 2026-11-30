@@ -29,6 +29,14 @@ flowchart TD
 
 ---
 
+## Two jobs in one block
+
+Attention mixes information across tokens. It lets one position borrow from another. That operation is a weighted sum, so it is linear in the values.
+
+A feed-forward network works on each token alone. It applies a Swish gate with a learnable sharpness `β`. That non-linearity lets the block represent patterns a weighted sum cannot.
+
+Without the feed-forward network, stacking blocks would only add more weighted sums. With it, each block can change the meaning of a token before passing it on.
+
 ## The code
 
 `hermitlm/training/model.py:54-66`:
@@ -57,6 +65,12 @@ Two details matter:
 Post-norm (normalize after adding) was common in early Transformers. Pre-norm is used here because it trains more stably in deep stacks.
 
 ---
+
+## The residual, as a slide
+
+A residual adds the input back after a sublayer. Think of a straight pole from the top floor to the ground. The gradient can slide down that pole instead of taking every staircase.
+
+The derivative of `x + f(x)` is `I + ∂f/∂x`. The identity term always passes gradient, even when `f` becomes flat. That is why deep stacks can still train.
 
 ## LayerNorm
 
@@ -250,6 +264,14 @@ Dropout appears twice in a block: on the attention weights (`model.py:17,33`) an
 All dropout layers are inactive when `model.eval()` is called in `hermitlm/runtime/inference.py:32`.
 
 ---
+
+## Pre-norm, post-norm and RMSNorm
+
+HermitLM normalizes before each sublayer and adds a residual after it. This is pre-norm. The residual path stays clean, so gradients do not pass through normalization at every step.
+
+Post-norm normalizes after the addition. It can squash gradients in very deep stacks. Our model has six blocks, but pre-norm still gives a stable path.
+
+RMSNorm drops the mean term and normalizes by the root mean square. Many larger models use it for speed. HermitLM uses LayerNorm, which keeps both mean and variance. Both work at this scale.
 
 ## Math and calculations
 

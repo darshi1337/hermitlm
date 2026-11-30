@@ -85,6 +85,14 @@ The model is frozen. `forward_with_hidden_layers` (`model.py:155-168`) returns a
 
 ---
 
+## Why prompting was not enough
+
+We first asked the model to choose a label by constrained decoding. It scored 21.4% accuracy on `data/eval.jsonl`. The prompt format did not match its chat training data.
+
+A probe avoids that mismatch. It takes the frozen final hidden state from a real chat prompt and fits a small linear head. The language model does not change. Only the head learns.
+
+One seven-way head covers 21 persona types. A binary head flags out-of-scope messages. A fine 21-way head names the exact type.
+
 ## The linear head
 
 `hermitlm/tools/heads.py:36-41`:
@@ -114,9 +122,9 @@ From `checkpoints/decision_probe.pt` and `web/probe.json`:
 
 | Head | Weight shape | Bias shape | Temperature |
 |---|---|---|---:|
-| 7-way coarse | `(7, 320)` | `(7,)` | 1.2300633189037424 |
-| 2-way confused | `(2, 320)` | `(2,)` | 1.3310915924669515 |
-| 21-way fine | `(21, 320)` | `(21,)` | 0.6638396919185293 |
+| 7-way coarse | `(7, 320)` | `(7,)` | 0.0718111636907984 |
+| 2-way confused | `(2, 320)` | `(2,)` | 0.11626874361669412 |
+| 21-way fine | `(21, 320)` | `(21,)` | 60.091693329680815 |
 | Tool 4-way | `(4, 320)` | `(4,)` | 0.6785627417882039 |
 
 ### Prediction
@@ -133,7 +141,9 @@ From `checkpoints/decision_probe.pt` and `web/probe.json`:
 474:        return max(OPTION_LETTERS, key=lambda letter: proba[letter]), proba, p_confused
 ```
 
-For a zero hidden vector, the coarse head emits only its biases. Those biases are `[-0.01427, -0.08197, -0.01813, 0.0085, -0.00159, -0.0419, 0.06219]`, and after division by `T = 1.23006` plus softmax the largest class is `g` (mind) at **0.1517**. The binary head's biases give `p_confused = sigmoid((0.00603 − 0.06934)/1.33109) = 0.4881`.
+For a zero hidden vector, the coarse head emits only its biases. After division by the shipped
+`T = 0.07181`, the largest bias gives the most probable class. The exact bias values live in
+`checkpoints/decision_probe.pt`; the browser export stores them in `web/probe.json`.
 
 That is what "no information" looks like: nearly a uniform guess.
 
@@ -181,6 +191,12 @@ With 6 blocks this gives layers **[3, 5]**.
 `select_head()` (`heads.py:155-191`) tries 7 ridge values (`α = 1e-2 … 1e4`) and LDA at each layer, uses 5-fold stratified cross-validation, and picks the candidate with the lowest out-of-fold NLL after temperature fitting.
 
 ---
+
+## What the head stores
+
+A head is a matrix `W` and a bias `b`. It computes `scores = W x + b` from a 320-number hidden vector. Softmax turns those scores into probabilities after division by the fitted temperature.
+
+Standardization can fold into the weights before export. The browser then needs one dot product and one softmax. Priors and thresholds travel with the head in `web/probe.json`.
 
 ## Calibration: making confidence honest
 
@@ -421,13 +437,22 @@ $$ \Large \text{confused rate} = \frac{268}{4{,}000} = 6.7\% $$
 
 ### Probability of an intent under the shipped temperature
 
-If the coarse head produces scores `[0.5, 0.4, 0.3, 0.2, 0.1, 0.0, −0.1]` and `T = 1.23006`:
+If the coarse head produces scores `[0.5, 0.4, 0.3, 0.2, 0.1, 0.0, −0.1]` and the shipped
+`T = 0.07181`:
 
-$$ \Large \text{scaled scores} = [0.4065, 0.3252, 0.2439, 0.1626, 0.0813, 0, -0.0813] $$
+$$ \Large \text{scaled scores} = [6.9627, 5.5702, 4.1776, 2.7851, 1.3925, 0, -1.3925] $$
 
-$$ \Large \text{probabilities} = \text{softmax}(\text{scaled scores}) \approx [0.1799, 0.1659, 0.1529, 0.1410, 0.1300, 0.1198, 0.1105] $$
+$$ \Large \text{probabilities} = \text{softmax}(\text{scaled scores}) \approx [0.7516, 0.1867, 0.0464, 0.0115, 0.0029, 0.0007, 0.0002] $$
 
 ---
+
+## Quick mind-test
+
+A head emits scores `[0.5, 0.4, 0.3, 0.2, 0.1, 0.0, −0.1]` with the shipped `T=0.07181`. Which
+label wins?
+
+The winner is `a`, because division by a positive temperature preserves order. After softmax, `a`
+gets about 0.752. The full calculation appears in the math section.
 
 ## Code you should remember
 

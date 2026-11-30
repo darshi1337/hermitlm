@@ -104,6 +104,14 @@ That roughly matches an older 3/2/1 weighting scheme: heavy classes get about 9.
 
 ---
 
+## Why not just count mistakes?
+
+Cross-entropy asks a sharper question. How much probability did the model give the correct token? A probability of 0.45 gives loss `−log(0.45) = 0.799`. A probability of 0.95 gives 0.051. A confident wrong guess of 0.01 gives 4.605.
+
+The log punishes confident mistakes far more than vague ones. Error rate would treat 0.01 and 0.45 as the same miss. Training needs that signal.
+
+Our loss divides by the number of real tokens. Padding never contributes. Short replies and long replies both give an average per token.
+
 ## The loss: masked cross-entropy
 
 `train.py:51-61`:
@@ -207,6 +215,14 @@ Warmup is `800 / 32,000 = 2.5%` of training. The final rate is not exactly `min_
 
 ---
 
+## AdamW in three moves
+
+Plain gradient descent uses one learning rate for every weight. That is crude. Some weights need large steps. Others need small ones.
+
+Adam keeps a moving average of gradients and a moving average of squared gradients. The first gives momentum. The second scales each weight step by its own history. Our optimizer uses `β₁=0.9` and `β₂=0.95`.
+
+AdamW adds decoupled weight decay. It shrinks weights by `λ=0.1` without mixing that shrink into the momentum terms. Gradient clipping caps the step at norm 1.0.
+
 ## AdamW and gradient clipping
 
 `train.py:151-156`:
@@ -277,6 +293,22 @@ $$ \Large \text{perplexity} = 1.9350 $$
 > `train.py` has no resume logic. It only writes checkpoints. The "resume" in `scripts/retrain_resume.ps1` is pipeline-level bookkeeping that skips already-finished shell stages.
 
 ---
+
+## What we leave out for now
+
+Many training guides use bfloat16 mixed precision. Forward passes run in half precision while master weights stay in float32. This halves memory and speeds up matrix math. Our 8M model fits in float32 on CPU, so the SFT loop stays simple.
+
+Gradient accumulation simulates a larger batch. Four passes with batch 8 and one optimizer step act like batch 32. Our batch already holds 32 rows, so we skip it.
+
+Overfitting appears when training loss falls but replies get worse. Watch eval loss every 200 steps. Stop when eval loss rises while train loss keeps falling.
+
+## How to read a loss curve
+
+A good curve drops fast during warmup, then settles into a slow decline. A flat line points to a tiny learning rate or a broken loss mask. Spikes often come from an unusual batch or a large step.
+
+A plateau means the data has little left to teach. Rising eval loss with falling train loss means memorization. A NaN calls for a lower learning rate and a gradient-norm check.
+
+Our best checkpoint sits at step 24,200 with eval loss 0.6541. The file `checkpoints/best_model.pt` keeps that low point.
 
 ## Math and calculations
 

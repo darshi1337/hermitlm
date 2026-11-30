@@ -32,6 +32,14 @@ flowchart TD
 
 ---
 
+## The KV cache idea
+
+Generation recomputes the whole prompt at every step. Token 500 has already been processed 499 times. Each pass rebuilds keys and values for tokens that never change.
+
+A KV cache stores those keys and values once. The next step computes only the new token and appends its pair. Many production engines use this trick.
+
+HermitLM does not cache. The model is 8M parameters and prompts cap at 512 tokens. The extra work stays small, and the code is easier to read.
+
 ## The Python sampling loop
 
 `hermitlm/training/model.py:170-206`:
@@ -91,6 +99,14 @@ Steps:
 ```
 
 ---
+
+## The sampler family
+
+Greedy sampling always picks the highest logit. It is predictable and repeats itself. Temperature divides all logits by `T`, so the model can be bolder or safer.
+
+Top-k keeps only the k largest logits. Top-p keeps the smallest set whose probability reaches p. Top-p adapts to confidence; top-k always keeps k tokens.
+
+Beam search keeps several candidate replies and extends the best ones. It suits translation more than crab chat. A repetition penalty lowers the score of tokens already used. HermitLM uses temperature, top-k and browser top-p instead.
 
 ## Worked example: temperature and top-k
 

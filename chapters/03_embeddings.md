@@ -15,7 +15,7 @@ The model adds the two stickers together. Now the same word in two different sea
 
 ```mermaid
 flowchart LR
-    A["token ID 530<br/>'hello'"] --> B["tok_emb lookup<br/>(3,766 × 320)"]
+    A["token ID 528<br/>'hello'"] --> B["tok_emb lookup<br/>(3,766 × 320)"]
     C["position 3"] --> D["pos_emb lookup<br/>(512 × 320)"]
     B --> E["add: 320 numbers"]
     D --> E
@@ -24,6 +24,14 @@ flowchart LR
 ```
 
 ---
+
+## What an embedding is
+
+A token ID is a label. A neural network cannot compare labels in a useful way. ID 528 and ID 170 are not close because they are numbers. Their meanings live in a different space.
+
+An embedding table maps each ID to a 320-number vector. Think of a name tag that also carries a location. Words used in similar situations end up nearby. The model reads vectors, not IDs.
+
+HermitLM has two tables. The token table has 3,766 rows. The position table has 512 rows. Adding them gives each token a meaning vector and a place in the sentence.
 
 ## The two embedding tables
 
@@ -70,7 +78,7 @@ Using the 10-token prompt from chapter 2:
 
 | Step | Shape | Values |
 |---|---|---|
-| `idx` | `(1, 10)` | `[1, 81, 53, 530, 170, 2, 53, 1, 82, 53]` |
+| `idx` | `(1, 10)` | `[1, 81, 53, 528, 170, 2, 53, 1, 82, 53]` |
 | `pos` | `(10,)` | `[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]` |
 | `tok_emb(idx)` | `(1, 10, 320)` | one 320-vector per token ID |
 | `pos_emb(pos)` | `(1, 10, 320)` | one 320-vector per seat |
@@ -91,6 +99,14 @@ x(3)             = [0.9,  0.2,  0.2]
 The same `hello` at position 7 would use `pos_emb(7)` instead, producing a different `x`.
 
 ---
+
+## How embeddings learn
+
+Training starts with small random vectors. Each row comes from a normal distribution with standard deviation 0.02. At first, the vectors carry no meaning.
+
+A training row supplies a correct next token. Cross-entropy pushes the matching logit up and the others down. Gradient descent changes the embedding rows that took part in the prediction. Words in similar contexts receive similar nudges.
+
+After many steps, structure emerges. The crab model links `crab`, `sand` and `tank`. It does not learn a clean human map of English. At 8M parameters and crab chat data, that would be too much.
 
 ## Initialization: how small are the starting numbers?
 
@@ -188,6 +204,12 @@ It also overwrites `pad_id`, `bos_id` and `eos_id` from the tokenizer's special 
 
 ---
 
+## Quick mind-test
+
+Take token ID 170 (`Ġcrab`). Its embedding is a 320-number vector. Position ID 3 adds another 320-number vector. What shape reaches the first block?
+
+The answer is `(320,)`. The vectors have the same shape, so addition keeps 320 numbers. The batch dimension makes it `(1, 320)` for one prompt, or `(B, T, 320)` for a batch.
+
 ## Math and calculations
 
 ### Embedding parameter count
@@ -200,13 +222,13 @@ $$ \Large P_{\text{embeddings}} = 1{,}205{,}120 + 163{,}840 = 1{,}368{,}960 $$
 
 ### Fraction of the model
 
-$$ \Large \text{embedding share} = \frac{1{,}368{,}960}{8{,}453{,}120} = 0.16225 = 16.2\% $$
+$$ \Large \text{embedding share} = \frac{1{,}368{,}960}{8{,}450{,}566} = 0.16200 = 16.2\% $$
 
 ### Saved by weight tying
 
-$$ \Large \text{untied parameter count} = 8{,}453{,}120 + 1{,}205{,}120 = 9{,}660{,}800 $$
+$$ \Large \text{untied parameter count} = 8{,}450{,}566 + 1{,}205{,}120 = 9{,}655{,}686 $$
 
-$$ \Large \text{saved by tying} = \frac{1{,}205{,}120}{9{,}660{,}800} = 12.5\% $$
+$$ \Large \text{saved by tying} = \frac{1{,}205{,}120}{9{,}655{,}686} = 12.5\% $$
 
 ### Dropout scaling
 

@@ -28,6 +28,14 @@ flowchart TD
 
 ---
 
+## The config is the recipe
+
+`HermitConfig` fixes every tensor shape. `d_model=320` sets the width. `n_layers=6` sets the depth. `n_heads=8` splits the width into 40 dimensions per head. `ffn_hidden=800` sets the feed-forward width.
+
+Change one field and the whole model changes. Doubling `d_model` roughly quadruples the attention and feed-forward weights. The parameter section below shows each term.
+
+Training reads the same file and overrides the vocabulary from the tokenizer. That check stops a stale config from building the wrong output head.
+
 ## The constructor
 
 `hermitlm/training/model.py:68-99`:
@@ -60,6 +68,14 @@ flowchart TD
 Every block is the same class from chapter 5. `n_layers = 6` means six copies with separate weights.
 
 ---
+
+## Logits, not probabilities
+
+The last Linear layer returns one score per token ID. These scores are logits. They can be negative, positive or large. They do not sum to one.
+
+Softmax turns logits into probabilities. Temperature divides logits before softmax. A larger temperature flattens the distribution. A smaller one sharpens it.
+
+The output head shares the token embedding matrix. This is weight tying. It saves 1,207,680 parameters and gives the decoder one table to learn.
 
 ## The forward pass
 
@@ -197,6 +213,14 @@ The method also restores the caller's training mode in a `finally` block (`model
 
 ---
 
+## What is saved and what is learned
+
+Every `nn.Parameter` enters the checkpoint and updates by the optimizer. Embeddings, attention weights, feed-forward weights, LayerNorm gains and biases belong here.
+
+A buffer is saved but not trained. HermitLM builds its causal mask inside `forward`, so the mask is neither saved nor trained. Plain attributes hold settings such as `max_seq_len`.
+
+The ONNX wrapper returns logits and the final hidden state. The browser uses logits for sampling and the hidden state for the probe head.
+
 ## Math and calculations
 
 ### General parameter formula
@@ -224,7 +248,7 @@ $$ \Large \text{FFN} = 4{,}608{,}000 $$
 
 $$ \Large \text{LayerNorm} = 8{,}320 $$
 
-$$ \Large \text{total} = 8{,}453{,}120 $$
+$$ \Large \text{total} = 8{,}450{,}566 $$
 
 ### With a different FFN size
 

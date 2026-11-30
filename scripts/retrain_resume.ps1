@@ -46,10 +46,19 @@ Invoke-Step "sft" {
     python -m hermitlm.training.train
 }
 Invoke-Step "probes" {
-    python scripts/train_probe.py --checkpoint checkpoints/best_model.pt --tokenizer data/tokenizer.json --train data/train.jsonl --per-class 1500 --per-fine 400 --epochs 30 --out checkpoints/decision_probe.pt
+    python scripts/train_probe.py --checkpoint checkpoints/best_model.pt --tokenizer data/tokenizer.json --train data/train.jsonl --per-class 1500 --per-fine 400 --out checkpoints/decision_probe.pt
 }
 Invoke-Step "tool_probe" {
-    python scripts/train_tool_probe.py --checkpoint checkpoints/best_model.pt --tokenizer data/tokenizer.json --train data/tool_train.jsonl --eval data/tool_eval.jsonl --epochs 30 --out checkpoints/decision_tool_probe.pt
+    python scripts/train_tool_probe.py --checkpoint checkpoints/best_model.pt --tokenizer data/tokenizer.json --train data/tool_train.jsonl --eval data/tool_eval.jsonl --out checkpoints/decision_tool_probe.pt
+}
+Invoke-Step "aux_heads" {
+    python scripts/train_yes_score_heads.py --score-n 6000 --probe checkpoints/decision_probe.pt
+}
+Invoke-Step "prior" {
+    python scripts/fit_probe_prior.py --max-n 4000
+}
+Invoke-Step "thresholds" {
+    python scripts/fit_decision_thresholds.py --max-n 1000 --target-error 0.1
 }
 Invoke-Step "evals" {
     python scripts/eval.py --checkpoint checkpoints/best_model.pt --out-dir eval_out/sft

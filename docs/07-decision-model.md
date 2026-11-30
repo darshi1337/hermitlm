@@ -45,10 +45,10 @@ From `eval_out/decision_order/report.json` (zero-shot logits, T fitted on a disj
 `--from-npz eval_out/decision_order/items.npz --bootstrap 1000 --seed 0` to recompute every
 metric without another model pass; pass the same bootstrap and seed as the original run to get
 identical intervals. Reports also include a paired **tool head vs keywords** row on
-`data/tool_eval.jsonl` (tool head 0.7250, keywords 0.5875, diff +0.1375).
+`data/tool_eval.jsonl` (tool head 0.7375, keywords 0.5875, diff +0.15).
 
-The 21-way head (`FINE21_ORDER` in `hermitlm/tools/decision_model.py`) reaches accuracy 0.9932
-and macro F1 0.9930 on the template split. Those numbers flatter the model. The training data now
+The 21-way head (`FINE21_ORDER` in `hermitlm/tools/decision_model.py`) reaches accuracy 0.9938
+and macro F1 0.9937 on the template split. Those numbers flatter the model. The training data now
 includes ~4,200 hand-written natural paraphrases, but the only honest measure is the 126-row
 hand-written held-out set in `data/human_eval.jsonl`:
 
@@ -57,9 +57,9 @@ python scripts/eval_decision.py --eval data/human_eval.jsonl --method probe \
   --max-n 126 --cal-n 60 --out-dir eval_out/human
 ```
 
-Latest result: **7-way accuracy 0.6212** (macro F1 0.6075) and **21-way accuracy 0.4848**
-(macro F1 0.4199). Calibration temperature fitted on only 60 rows inflates confidence poorly here;
-treat this as a lower bound. The gap from 0.9998 on templates is the real generalization gap, and
+Latest result: **7-way accuracy 0.4545** (macro F1 0.4254) and **21-way accuracy 0.3939**
+(macro F1 0.3959). Calibration temperature fitted on only 60 rows inflates confidence poorly here;
+treat this as a lower bound. The gap from 0.9985 on templates is the real generalization gap, and
 it is the next thing to fix — not a bigger head.
 
 Training batches right-pad to match `dataset.collate_fn`. Learned positions stay in distribution

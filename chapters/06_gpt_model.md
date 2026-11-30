@@ -1,6 +1,6 @@
 # Chapter 6 — The Complete Model
 
-> *Six blocks, two embedding tables, one shared output head. Add them up and you get 8,453,126 numbers.*
+> *Six blocks, two embedding tables, one shared output head. Add them up and you get 8,450,566 numbers.*
 
 ---
 
@@ -10,9 +10,9 @@ Think of the model as a sandwich:
 
 1. **Bottom bread**: turn IDs into vectors with meaning and position.
 2. **Filling**: six identical blocks of listen-and-think.
-3. **Top bread**: one final normalization, then a lookup that produces 3,774 scores.
+3. **Top bread**: one final normalization, then a lookup that produces 3,766 scores.
 
-The score at position `t` is a guess for token `t+1`. The guess is a list of 3,774 numbers, not a word. Chapter 8 turns that list into a word.
+The score at position `t` is a guess for token `t+1`. The guess is a list of 3,766 numbers, not a word. Chapter 8 turns that list into a word.
 
 ```mermaid
 flowchart TD
@@ -22,7 +22,7 @@ flowchart TD
     D --> E["... Block 6"]
     E --> F["final LayerNorm"]
     F --> G["lm_head: tied to tok_emb"]
-    G --> H["logits: (B, T, 3,774)"]
+    G --> H["logits: (B, T, 3,766)"]
     F --> I["hidden: (B, T, 320) for probes"]
 ```
 
@@ -101,9 +101,9 @@ For the 10-token prompt from chapter 2 with batch size 1:
 | after embeddings | `(1, 10, 320)` |
 | after 6 blocks | `(1, 10, 320)` |
 | after final norm | `(1, 10, 320)` |
-| `logits` | `(1, 10, 3,774)` |
+| `logits` | `(1, 10, 3,766)` |
 
-At position 9 (the last token, `\n` after `assistant`), the 3,774 logits are the model's guess for the first token of the reply.
+At position 9 (the last token, `\n` after `assistant`), the 3,766 logits are the model's guess for the first token of the reply.
 
 ### A note about the internal loss
 
@@ -113,11 +113,11 @@ Lines 128-134 compute cross-entropy with `ignore_index=pad_id`, but `hermitlm/tr
 
 ## The parameter count, term by term
 
-Notation: `V = 3,774`, `D = 320`, `L = 6`, `H = 8`, `F = 800`, `P = 512`.
+Notation: `V = 3,766`, `D = 320`, `L = 6`, `H = 8`, `F = 800`, `P = 512`.
 
 | Component | Calculation | Parameters |
 |---|---|---:|
-| Token embedding | `V × D = 3,774 × 320` | 1,207,680 |
+| Token embedding | `V × D = 3,766 × 320` | 1,205,120 |
 | Position embedding | `P × D = 512 × 320` | 163,840 |
 | 6 × attention QKV | `6 × (D × 3D + 3D) = 6 × 308,160` | 1,848,960 |
 | 6 × attention output | `6 × (D × D + D) = 6 × 102,720` | 616,320 |
@@ -126,9 +126,9 @@ Notation: `V = 3,774`, `D = 320`, `L = 6`, `H = 8`, `F = 800`, `P = 512`.
 | 12 block LayerNorms | `12 × (2 × D) = 12 × 640` | 7,680 |
 | Final LayerNorm | `2 × D = 640` | 640 |
 | LM head | tied to token embedding | 0 |
-| **Total unique** | | **8,453,126** |
-| Duplicate tied head in `state_dict` | `V × D` | +1,207,680 |
-| **Raw checkpoint sum** | | **9,660,806** |
+| **Total unique** | | **8,450,566** |
+| Duplicate tied head in `state_dict` | `V × D` | +1,205,120 |
+| **Raw checkpoint sum** | | **9,655,686** |
 
 This matches `docs/02-architecture.md:22-37` exactly. If you want to check it yourself:
 
@@ -148,7 +148,7 @@ Set `vocab_size = 3774` first to reproduce the shipped count.
 |---|---:|---:|
 | FFN | 4,608,006 | 54.5% |
 | Attention | 2,465,280 | 29.2% |
-| Token embedding | 1,207,680 | 14.3% |
+| Token embedding | 1,205,120 | 14.3% |
 | Position embedding | 163,840 | 1.9% |
 | LayerNorms | 8,320 | 0.1% |
 
@@ -216,7 +216,7 @@ The extra `1` per block is the learnable Swish `β`.
 
 Substituting `V=3774, D=320, P_max=512, L=6, F=800`:
 
-$$ \Large \text{embedding} = 1{,}207{,}680 + 163{,}840 = 1{,}371{,}520 $$
+$$ \Large \text{embedding} = 1{,}205{,}120 + 163{,}840 = 1{,}368{,}960 $$
 
 $$ \Large \text{attention} = 2{,}465{,}280 $$
 
@@ -238,11 +238,11 @@ $$ \Large \text{new total} = 9{,}743{,}360 $$
 
 ### Size of one forward pass output
 
-$$ \Large \text{logit values} = 1 \times 512 \times 3{,}774 = 1{,}932{,}288 $$
+$$ \Large \text{logit values} = 1 \times 512 \times 3{,}766 = 1{,}932{,}288 $$
 
 $$ \Large \text{logit bytes} = 1{,}932{,}288 \times 4 = 7{,}729{,}152 \approx 7.7 \text{ MB} $$
 
-This is why the browser takes only the last position's 3,774 logits for sampling (`web/model.js:218-221`).
+This is why the browser takes only the last position's 3,766 logits for sampling (`web/model.js:218-221`).
 
 ---
 

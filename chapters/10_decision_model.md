@@ -281,7 +281,7 @@ exports them for the browser.
 - `head_yes`: a 2-way classifier trained on `type == "confused"` with balanced sampling. Class 1
   means "yes, this is out of scope". Its temperature is fitted with `fit_temperature()` (binary
   targets get Platt smoothing). `classify_intent()` returns `p_yes`, and the router escalates when
-  `p_yes` reaches the fitted `escalation_threshold` in the artifact (0.4248 in the shipped probe).
+  `p_yes` reaches the fitted `escalation_threshold` in the artifact (0.5140 in the shipped probe).
   Older artifacts fall back to `p_confused`.
 - `head_score`: a 5-way classifier over reply-quality levels. Weak supervision comes from
   `context_score(query, reply)` in `reward.py` — the persona reward plus a bounded topical
@@ -337,8 +337,8 @@ $$ \Large \text{ECE} = \frac{|0.8-1| + |0.6-0|}{2} = \frac{0.2+0.6}{2} = 0.4 $$
 |---|---:|---|
 | Zero-shot constrained decoding | 0.214 | `eval_out/decision/report.json`, n=1000 |
 | Frozen-head probe, template eval | 1.000 | `eval_out/decision_probe/report.json`, n=4000 |
-| Frozen-head probe, hand-written eval | 0.6212 | README, 126 rows, with L0 prior at λ=0.5 |
-| 21-way on hand-written eval | 0.4848 | README |
+| Frozen-head probe, hand-written eval | 0.4545 | README, 126 rows, with L0 prior at λ=0.5 |
+| 21-way on hand-written eval | 0.3939 | README |
 
 The huge gap between template and human scores is the honest generalization gap. The README calls the template numbers flattering and says the next fix is better data, not a bigger head.
 
@@ -347,7 +347,7 @@ Other shipped template numbers:
 - NLL `0.0015`, ECE `0.0012` (`docs/07-decision-model.md:21`)
 - confused detector precision 1.0, recall 1.0
 - 21-way accuracy 0.9982, macro F1 0.9971 (`eval_out/decision_probe/report.json`)
-- tool probe accuracy 0.7250 on 80 hand-written queries
+- tool probe accuracy 0.7375 on 80 hand-written queries
 
 ---
 
@@ -355,7 +355,7 @@ Other shipped template numbers:
 
 `hermitlm/tools/artifacts.py:27-51,54-97` stores and verifies SHA-256 hashes of three things:
 
-$$ \Large \text{checkpoint fingerprint} = \texttt{94715ef6}\ldots $$
+$$ \Large \text{checkpoint fingerprint} = \texttt{c90eaee1}\ldots $$
 
 $$ \Large \text{tokenizer fingerprint} = \texttt{2cb03484}\ldots $$
 
@@ -395,7 +395,7 @@ $$ \Large \text{tool head parameters} = 4 \times 320 + 4 = 1{,}284 $$
 
 $$ \Large \text{probe total} = 2{,}247+642+6{,}741+1{,}284 = 10{,}914 $$
 
-That is 0.13% of the 8,453,126-parameter chat model.
+That is 0.13% of the 8,450,566-parameter chat model.
 
 ### Probe artifact size
 

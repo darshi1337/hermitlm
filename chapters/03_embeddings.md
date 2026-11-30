@@ -15,7 +15,7 @@ The model adds the two stickers together. Now the same word in two different sea
 
 ```mermaid
 flowchart LR
-    A["token ID 530<br/>'hello'"] --> B["tok_emb lookup<br/>(3,774 × 320)"]
+    A["token ID 530<br/>'hello'"] --> B["tok_emb lookup<br/>(3,766 × 320)"]
     C["position 3"] --> D["pos_emb lookup<br/>(512 × 320)"]
     B --> E["add: 320 numbers"]
     D --> E
@@ -40,11 +40,11 @@ With the shipped config:
 
 | Table | Shape | Parameters | Calculation |
 |---|---|---:|---|
-| `tok_emb` | 3,774 × 320 | 1,207,680 | 3,774 × 320 |
+| `tok_emb` | 3,766 × 320 | 1,205,120 | 3,766 × 320 |
 | `pos_emb` | 512 × 320 | 163,840 | 512 × 320 |
-| **Both** | — | **1,371,520** | 1,207,680 + 163,840 |
+| **Both** | — | **1,368,960** | 1,205,120 + 163,840 |
 
-That is 16.2% of all 8,453,126 parameters. Chapter 6 accounts for the other 83.8%.
+That is 16.2% of all 8,450,566 parameters. Chapter 6 accounts for the other 83.8%.
 
 ---
 
@@ -138,22 +138,22 @@ PPO and DPO force `dropout = 0.0` so old and new log-probabilities stay comparab
 87:        self.lm_head.weight = self.tok_emb.weight
 ```
 
-The same 3,774 × 320 matrix is used:
+The same 3,766 × 320 matrix is used:
 
 - by `tok_emb` to turn an ID into a vector
-- by `lm_head` to turn the final hidden vector into 3,774 logits
+- by `lm_head` to turn the final hidden vector into 3,766 logits
 
 ```mermaid
 flowchart LR
-    A["token IDs"] --> B["tok_emb.weight<br/>3,774 × 320"]
+    A["token IDs"] --> B["tok_emb.weight<br/>3,766 × 320"]
     B --> C["hidden vectors"]
     C --> D["lm_head.weight = same tensor"]
-    D --> E["logits: 3,774 scores"]
+    D --> E["logits: 3,766 scores"]
 ```
 
 ### Why tie?
 
-1. It removes 1,207,680 parameters, about 12.5% of the raw checkpoint.
+1. It removes 1,205,120 parameters, about 12.5% of the raw checkpoint.
 2. The model must use the same geometry for reading and writing words, which acts as a regularizer.
 
 The cost: `param_count()` must count unique tensors. `model.py:208-209` does exactly that:
@@ -163,13 +163,13 @@ The cost: `param_count()` must count unique tensors. `model.py:208-209` does exa
 209:        return sum(p.numel() for p in self.parameters())
 ```
 
-PyTorch returns the tied weight once, so the answer is 8,453,126, not 9,660,806.
+PyTorch returns the tied weight once, so the answer is 8,450,566, not 9,655,686.
 
 ---
 
 ## A vocabulary mismatch to know about
 
-`hermitlm/config.py:6` still declares `vocab_size: int = 2833`, and the older web artifacts use 2,831. The shipped tokenizer has 3,774. `hermitlm/training/train.py:63-81` repairs this at startup:
+`hermitlm/config.py:6` still declares `vocab_size: int = 2833`, and the older web artifacts use 2,831. The shipped tokenizer has 3,766. `hermitlm/training/train.py:63-81` repairs this at startup:
 
 ```python
 63: def sync_config_with_tokenizer(config, tokenizer_path):
@@ -192,21 +192,21 @@ It also overwrites `pad_id`, `bos_id` and `eos_id` from the tokenizer's special 
 
 ### Embedding parameter count
 
-$$ \Large P_{\text{tokens}} = 3{,}774 \times 320 = 1{,}207{,}680 $$
+$$ \Large P_{\text{tokens}} = 3{,}766 \times 320 = 1{,}205{,}120 $$
 
 $$ \Large P_{\text{positions}} = 512 \times 320 = 163{,}840 $$
 
-$$ \Large P_{\text{embeddings}} = 1{,}207{,}680 + 163{,}840 = 1{,}371{,}520 $$
+$$ \Large P_{\text{embeddings}} = 1{,}205{,}120 + 163{,}840 = 1{,}368{,}960 $$
 
 ### Fraction of the model
 
-$$ \Large \text{embedding share} = \frac{1{,}371{,}520}{8{,}453{,}120} = 0.16225 = 16.2\% $$
+$$ \Large \text{embedding share} = \frac{1{,}368{,}960}{8{,}453{,}120} = 0.16225 = 16.2\% $$
 
 ### Saved by weight tying
 
-$$ \Large \text{untied parameter count} = 8{,}453{,}120 + 1{,}207{,}680 = 9{,}660{,}800 $$
+$$ \Large \text{untied parameter count} = 8{,}453{,}120 + 1{,}205{,}120 = 9{,}660{,}800 $$
 
-$$ \Large \text{saved by tying} = \frac{1{,}207{,}680}{9{,}660{,}800} = 12.5\% $$
+$$ \Large \text{saved by tying} = \frac{1{,}205{,}120}{9{,}660{,}800} = 12.5\% $$
 
 ### Dropout scaling
 

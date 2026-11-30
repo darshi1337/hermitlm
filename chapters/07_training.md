@@ -148,9 +148,9 @@ Padding positions contribute 0 to both sums, so they cannot lower or raise the l
 
 ### Relationship to perplexity
 
-Perplexity is `exp(loss)`. The shipped best checkpoint has eval loss `0.6541` (`checkpoints/best_model.pt`):
+Perplexity is `exp(loss)`. The shipped best checkpoint has eval loss `0.6601` (`checkpoints/best_model.pt`):
 
-$$ \Large \text{perplexity} = \exp(0.6541) = 1.9234 $$
+$$ \Large \text{perplexity} = \exp(0.6601) = 1.9350 $$
 
 `eval_out/report.json` records a perplexity proxy of 1.929, computed as `exp(mean loss)` over at most 50 batches (`scripts/eval.py:38-46`).
 
@@ -268,9 +268,9 @@ The shipped best checkpoint metadata:
 
 $$ \Large \text{step} = 24{,}200 $$
 
-$$ \Large \text{eval loss} = 0.6540815 $$
+$$ \Large \text{eval loss} = 0.6601 $$
 
-$$ \Large \text{perplexity} = 1.9234 $$
+$$ \Large \text{perplexity} = 1.9350 $$
 
 `final_model.pt` comes from an older 30,000-step run with vocabulary 2,831 and a loss list of length 30,000. Its first losses are around 8.07 and its last around 0.65.
 

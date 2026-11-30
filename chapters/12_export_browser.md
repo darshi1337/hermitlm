@@ -174,7 +174,7 @@ Not every array shrinks 4×. LayerNorm scales, biases and scale/zero-point param
 | `schema_version` | 3 |
 | three SHA-256 hashes | checkpoint, tokenizer, prompt template |
 
-File size: 263,430 bytes. `export_probe()` emits all heads and priors for both selection-format
+File size: 251,637 bytes. `export_probe()` emits all heads and priors for both selection-format
 and legacy artifacts, so the browser and the API apply the same corrections.
 
 `scripts/write_asset_manifest.py:21-33` writes `asset-manifest.json` with the SHA-256 and byte size of `model.quant.onnx`, `tokenizer.json` and `probe.json`. The browser uses the model hash as the Cache API version (`web/model.js:9-18`):
@@ -268,13 +268,13 @@ The 0.4 percentage-point gap is metadata and float32 parameters that were not qu
 
 ### Quantized tensor sizes
 
-For a 3,774 × 320 token-embedding matrix:
+For a 3,766 × 320 token-embedding matrix:
 
-$$ \Large \text{fp32 embedding} = 3{,}774 \times 320 \times 4 = 4{,}830{,}720 \text{ bytes} $$
+$$ \Large \text{fp32 embedding} = 3{,}766 \times 320 \times 4 = 4{,}830{,}720 \text{ bytes} $$
 
-$$ \Large \text{uint8 embedding} = 3{,}774 \times 320 \times 1 = 1{,}207{,}680 \text{ bytes} $$
+$$ \Large \text{uint8 embedding} = 3{,}766 \times 320 \times 1 = 1{,}205{,}120 \text{ bytes} $$
 
-$$ \Large \text{saved} = 4{,}830{,}720 - 1{,}207{,}680 = 3{,}623{,}040 \text{ bytes} $$
+$$ \Large \text{saved} = 4{,}830{,}720 - 1{,}205{,}120 = 3{,}623{,}040 \text{ bytes} $$
 
 ### Cache key
 

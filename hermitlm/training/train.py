@@ -168,9 +168,13 @@ def train():
     losses = []
     t0 = time.time()
 
+    def beta_range() -> str:
+        values = [float(block.ffn.beta.detach().to("cpu")) for block in model.blocks]
+        return f"{min(values):.4f}/{max(values):.4f}"
+
     print(f"\nTraining for {tc.max_steps} steps...")
-    print(f"{'Step':>6} | {'LR':>10} | {'Train':>10} | {'Eval':>10} | {'Time':>8}")
-    print("-" * 56)
+    print(f"{'Step':>6} | {'LR':>10} | {'Train':>10} | {'Eval':>10} | {'Beta':>13} | {'Time':>8}")
+    print("-" * 70)
 
     while step < tc.max_steps:
         for x, y, mask in train_loader:
@@ -216,7 +220,7 @@ def train():
             if step % 100 == 0:
                 avg = sum(losses[-100:]) / len(losses[-100:])
                 elapsed = time.time() - t0
-                print(f"{step:6d} | {lr:10.6f} | {avg:10.4f} | {'--':>10} | {elapsed:7.1f}s")
+                print(f"{step:6d} | {lr:10.6f} | {avg:10.4f} | {'--':>10} | {beta_range():>13} | {elapsed:7.1f}s")
 
             # ── Eval ──
             if step > 0 and step % tc.eval_interval == 0:
@@ -224,7 +228,7 @@ def train():
                 avg_train = sum(losses[-tc.eval_interval:]) / min(len(losses), tc.eval_interval)
                 elapsed = time.time() - t0
 
-                print(f"{step:6d} | {lr:10.6f} | {avg_train:10.4f} | {el:10.4f} | {elapsed:7.1f}s")
+                print(f"{step:6d} | {lr:10.6f} | {avg_train:10.4f} | {el:10.4f} | {beta_range():>13} | {elapsed:7.1f}s")
 
                 if el < best_eval:
                     best_eval = el
@@ -256,6 +260,7 @@ def train():
 
     elapsed = time.time() - t0
     print(f"\nDone! {elapsed:.0f}s, best eval: {best_eval:.4f}")
+    print(f"Swish beta per block: {[float(b.detach().to('cpu')) for b in (blk.ffn.beta for blk in model.blocks)]}")
 
 
 if __name__ == "__main__":

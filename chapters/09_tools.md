@@ -28,7 +28,7 @@ flowchart TD
     H -->|"yes"| I["web search"]
     H -->|"no"| J["tool probe (4-way)"]
     J -->|"confidence ≥ 0.5"| C
-    J -->|"low"| K{"p_yes ≥ 0.4248?"}
+    J -->|"low"| K{"p_yes ≥ 0.5140?"}
     K -->|"yes"| I
     K -->|"no"| L["chat with the model"]
 ```
@@ -143,7 +143,7 @@ The head is a linear classifier on the frozen final hidden state (chapter 10). T
 | `head.weight` | shape `(4, 320)` |
 | `head.bias` | shape `(4,)` |
 | `temperature` | 0.6785627417882039 |
-| `eval_accuracy` | 0.7250 |
+| `eval_accuracy` | 0.7375 |
 | `classes` | `["math", "web", "faq", "chat"]` |
 
 Per-class accuracy on the 80-row eval set: math 0.80 (16/20), web 0.65 (13/20), faq 0.60 (12/20), chat 0.85 (17/20). Total `58/80 = 0.725`.
@@ -186,8 +186,8 @@ Settings (`hermitlm/settings.py:20-33`):
 
 | Threshold | Value | Meaning |
 |---|---:|---|
-| `escalation_threshold` (in probe artifact) | 0.4248 | Fitted P(out-of-scope) cutoff for web search |
-| `clarify_threshold` (in probe artifact) | 0.9884 | Below this confidence, ask a clarifying question |
+| `escalation_threshold` (in probe artifact) | 0.5140 | Fitted P(out-of-scope) cutoff for web search |
+| `clarify_threshold` (in probe artifact) | 1.0000 | Below this confidence, ask a clarifying question |
 | `TOOL_THRESHOLD` | 0.5 | Minimum probe confidence to dispatch a tool |
 | `BEST_OF` | 3 | Candidates sampled before score-head reranking |
 
@@ -202,7 +202,7 @@ For a message like `quantum entanglement photosynthesis`:
 
 1. No tag, no FAQ hit, no keyword.
 2. Tool probe returns `chat` with confidence 0.42, below 0.5, so no dispatch.
-3. The yes head reports `p_yes = 0.97`, above the fitted 0.4248 cutoff.
+3. The yes head reports `p_yes = 0.97`, above the fitted 0.5140 cutoff.
 4. Web search runs and its result becomes the reply.
 
 With `p_yes = 0.10`, step 4 is skipped and the model answers normally.
@@ -212,7 +212,7 @@ With `p_yes = 0.10`, step 4 is skipped and the model answers normally.
 ## Clarifying questions and personas
 
 The API reads both thresholds from the intent dict. It asks for clarification when no tool fired,
-intent confidence is below 0.9884, `p_yes < 0.4248`, and two top intents are available:
+intent confidence is below 1.0000, `p_yes < 0.5140`, and two top intents are available:
 
 ```python
 165:        clarify_threshold = float(

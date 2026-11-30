@@ -7,5 +7,5 @@ Both the FastAPI backend and the eval harness use it. `POST /chat` returns which
 
 `route_with_intent()` also attaches the probe decision-model verdict. It escalates
 out-of-scope messages when `p_yes` reaches the **fitted** `escalation_threshold` stored in the
-probe artifact (0.4248 in the shipped probe) and no other tool fired; legacy probes without the
+probe artifact (0.5140 in the shipped probe) and no other tool fired; legacy probes without the
 yes head fall back to `p_confused`.

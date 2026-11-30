@@ -2,12 +2,12 @@
 
 | Field | Value |
 | --- | --- |
-| Parameters | 8.45M (8,453,126) |
+| Parameters | 8.45M (8,450,566) |
 | Layers | 6 transformer blocks |
 | Hidden dim (`d_model`) | 320 |
 | Attention heads | 8 (40 dims per head) |
 | FFN | 800 hidden, SwiGLU / SiLU |
-| Vocabulary | 3,774 byte-level BPE tokens |
+| Vocabulary | 3,766 byte-level BPE tokens |
 | Max sequence | 512 tokens |
 | Norm | LayerNorm (pre-norm residual blocks) |
 | Position | Learned embeddings |
@@ -23,7 +23,7 @@ Small causal transformer. Learned positions, standard attention, LayerNorm, weig
 
 | Component | Calculation | Parameters |
 | --- | --- | --- |
-| Token embedding | 3,774 × 320 | 1,207,680 |
+| Token embedding | 3,766 × 320 | 1,205,120 |
 | Position embedding | 512 × 320 | 163,840 |
 | 6 × attention QKV | 6 × (320 × 960 + 960) | 1,848,960 |
 | 6 × attention output | 6 × (320 × 320 + 320) | 616,320 |
@@ -32,7 +32,7 @@ Small causal transformer. Learned positions, standard attention, LayerNorm, weig
 | 6 × block LayerNorms | 6 × (2 × 320 × 2) | 7,680 |
 | Final LayerNorm | 2 × 320 | 640 |
 | LM head | tied to token embedding | 0 |
-| **Total** | | **8,453,126** |
+| **Total** | | **8,450,566** |
 
-The raw checkpoint `state_dict` sums to 9,660,806 because it stores `lm_head.weight` a second
-time; weight tying removes that duplicate 1,207,680-parameter matrix.
+The raw checkpoint `state_dict` sums to 9,655,686 because it stores `lm_head.weight` a second
+time; weight tying removes that duplicate 1,205,120-parameter matrix.

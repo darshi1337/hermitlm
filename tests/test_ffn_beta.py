@@ -1,3 +1,4 @@
+import math
 import os
 
 import pytest
@@ -45,14 +46,17 @@ def test_gradient_flows_to_beta():
 
 
 @needs_checkpoint
-def test_shipped_checkpoint_has_identity_beta_and_loads_strictly():
+def test_shipped_checkpoint_has_learned_beta_and_loads_strictly():
     ckpt = torch.load(CHECKPOINT, map_location="cpu", weights_only=True)
     config = HermitConfig(**ckpt["config"])
-    config.vocab_size = max(config.vocab_size, 3774)
+    config.vocab_size = ckpt["model_state_dict"]["tok_emb.weight"].shape[0]
     model = HermitLM(config)
     model.load_state_dict(ckpt["model_state_dict"])  # strict by default
+    values = []
     for layer in range(config.n_layers):
         key = f"blocks.{layer}.ffn.beta"
         assert key in ckpt["model_state_dict"]
-        assert float(ckpt["model_state_dict"][key]) == 1.0
-    assert all(float(block.ffn.beta.detach()) == 1.0 for block in model.blocks)
+        values.append(float(ckpt["model_state_dict"][key]))
+    assert all(math.isfinite(value) for value in values)
+    assert any(abs(value - 1.0) > 1e-4 for value in values)
+    assert [float(block.ffn.beta.detach()) for block in model.blocks] == pytest.approx(values)

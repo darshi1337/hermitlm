@@ -98,7 +98,7 @@ Probe fitting is different. It runs on CPU by default (`scripts/train_probe.py:5
 | `data/human_eval.jsonl` | 126 | 10,103 bytes | Hand-written intent evaluation |
 | `data/tool_train.jsonl` | 5,038 | 258,879 bytes | Tool routing training |
 | `data/tool_eval.jsonl` | 80 | 4,524 bytes | Tool routing evaluation |
-| `data/tokenizer.json` | 3,774 tokens | 271,020 bytes | Byte-level BPE |
+| `data/tokenizer.json` | 3,766 tokens | 271,020 bytes | Byte-level BPE |
 
 One training row looks like this:
 
@@ -114,16 +114,16 @@ One training row looks like this:
 
 | File | Size | What it holds |
 |---|---:|---|
-| `checkpoints/best_model.pt` | 33,839,221 bytes | Shipped SFT model, step 24,200, eval loss 0.6541 |
+| `checkpoints/best_model.pt` | 33,829,941 bytes | Shipped SFT model, step 27,200, eval loss 0.6601 |
 | `checkpoints/final_model.pt` | 34,126,593 bytes | Older 30,000-step run, vocab 2,831 |
 | `checkpoints/step_1000.pt` … `step_31000.pt` | ~32 MB each | Periodic saves |
-| `checkpoints/decision_probe.pt` | 96,233 bytes | 7-way, binary and 21-way linear heads |
-| `checkpoints/decision_tool_probe.pt` | 7,877 bytes | 4-way tool head |
+| `checkpoints/decision_probe.pt` | 247,127 bytes | 7-way, binary and 21-way linear heads |
+| `checkpoints/decision_tool_probe.pt` | 31,349 bytes | 4-way tool head |
 | `checkpoints/ppo/ppo_final.pt` | — | Optional PPO policy |
 | `checkpoints/dpo/dpo_final.pt` | — | Optional DPO policy |
 | `checkpoints/config.json` | 578 bytes | Hyperparameters of the current run |
 
-> ⚠️ The artifacts span three vocabulary eras: 2,833 (config default), 2,831 (older PPO/DPO/final run) and 3,774 (the shipped tokenizer and best model). Chapter 6 explains how `sync_config_with_tokenizer` resolves this.
+> ⚠️ The artifacts span three vocabulary eras: 2,833 (config default), 2,831 (older PPO/DPO/final run) and 3,766 (the shipped tokenizer and best model). Chapter 6 explains how `sync_config_with_tokenizer` resolves this.
 
 ---
 
@@ -194,7 +194,7 @@ Byte counts come from `stat` on the checked-in files.
 | uint8 ONNX | 9,215,272 bytes ÷ 1e6 | 9.22 MB decimal |
 | Size ratio | 36,282,163 ÷ 9,215,272 | 3.94× smaller |
 | Space saved | 1 − 9,215,272 ÷ 36,282,163 | 74.6% |
-| Checkpoint bytes per parameter | 33,839,221 ÷ 9,660,806 raw params | 3.50 bytes/param |
+| Checkpoint bytes per parameter | 33,829,941 ÷ 9,655,686 raw params | 3.50 bytes/param |
 | Training rows per batch | 95,000 ÷ 32 | 2,968.75 batches/epoch |
 
 The checkpoint stores float32 tensors plus optimizer-free metadata, which is why 4 bytes per parameter plus overhead is close to the file size.

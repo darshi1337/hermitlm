@@ -54,7 +54,7 @@ Lower is better. `eval_out/report.json` records **1.929**. That implies an avera
 
 $$ \Large \text{log perplexity} = \ln(1.929) = 0.6570 $$
 
-The shipped best checkpoint's stored eval loss is 0.6541 → `exp(0.6541) = 1.9234`. The small difference comes from different eval runs and batch counts.
+The shipped best checkpoint's stored eval loss is 0.6601 → `exp(0.6601) = 1.9350`. The small difference comes from different eval runs and batch counts.
 
 ### 2. Persona reward on generations
 
@@ -91,7 +91,7 @@ Result: **2/3**. The greeting is expected to stay in chat mode, so 2/3 is the go
 | Checkpoint | Perplexity | Persona reward | Tool triggers |
 |---|---:|---:|---:|
 | SFT current (`eval_out/report.json`) | 1.929 | 0.378 | 2/3 |
-| SFT in `docs/05-eval.md:19` | 1.931 | 0.495 | — |
+| SFT in `docs/05-eval.md:19` | 1.933 | 0.405 | — |
 | PPO | 1.992 | 0.648 | 2/3 |
 | DPO v2 | 1.930 | 0.449 | 2/3 |
 | DPO final | 1.929 | 0.487 | 2/3 |
@@ -205,12 +205,12 @@ Results in the README:
 
 | Metric | Value |
 |---|---:|
-| 7-way accuracy | 0.6212 |
-| 7-way macro F1 | 0.6075 |
-| 21-way accuracy | 0.4848 |
-| 21-way macro F1 | 0.4199 |
+| 7-way accuracy | 0.4545 |
+| 7-way macro F1 | 0.4254 |
+| 21-way accuracy | 0.3939 |
+| 21-way macro F1 | 0.3959 |
 
-With `n_cal = min(60, 126//2) = 60`, the test set has 66 rows. `0.6212 × 66 ≈ 41` and `0.4848 × 66 ≈ 32`, so the reported accuracies correspond to about 41/66 and 32/66 correct.
+With `n_cal = min(60, 126//2) = 60`, the test set has 66 rows. `0.4545 × 66 ≈ 30` and `0.3939 × 66 ≈ 26`, so the reported accuracies correspond to about 30/66 and 26/66 correct.
 
 ---
 
@@ -263,7 +263,7 @@ Defaults: `n_boot = 2000` in `metrics.py:81-83`, 1,000 in the eval script. The p
 $$ \Large \text{binary F1} = \frac{2\,\text{TP}}{2\,\text{TP}+\text{FP}+\text{FN}} $$
 
 The shipped confused detector selected 0.3 on template data. The runtime now uses the calibrated
-yes head with the fitted `escalation_threshold` from the probe artifact (0.4248); this grid only
+yes head with the fitted `escalation_threshold` from the probe artifact (0.5140); this grid only
 applies to the legacy `head_bin` fallback. `report.md` also lists empirical coverage and abstention
 for both conformal gates.
 
@@ -307,7 +307,7 @@ This matches the report. Macro F1 punishes the five classes the zero-shot prompt
 
 1. README numbers and `eval_out/*.json` numbers come from different runs. Prefer the JSON files for exact values.
 2. PPO and DPO results predate the current corpus and were not rerun.
-3. The probe's near-perfect template scores do not transfer to human phrasing: 1.000 → 0.6212 on 126 hand-written rows.
+3. The probe's near-perfect template scores do not transfer to human phrasing: 0.9985 → 0.4545 on 126 hand-written rows.
 4. `eval_out/human/` is not checked in, so the human-eval numbers exist only in the README.
 5. `eval_out/decision/report.json` uses an older script format with a `grid` key; current runs report `n = rows − n_cal`.
 6. The order-flip report is zero-shot only; the shipped router uses the supervised probe, which does not rotate.
@@ -319,11 +319,11 @@ This matches the report. Macro F1 punishes the five classes the zero-shot prompt
 
 ### From loss to perplexity
 
-$$ \Large \text{loss} = 0.6540815 $$
+$$ \Large \text{loss} = 0.6601 $$
 
-$$ \Large \text{PPL} = 1.9234 $$
+$$ \Large \text{PPL} = 1.9350 $$
 
-$$ \Large \text{surprise} = 0.6541\text{ nats} \approx 0.943\text{ bits} $$
+$$ \Large \text{surprise} = 0.6601 \text{ nats} \approx 0.952 \text{ bits} $$
 
 ### Tool probe accuracy from per-class counts
 

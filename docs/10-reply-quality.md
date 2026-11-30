@@ -7,7 +7,7 @@ keeps the best by the score head's `expected` value; it falls back to the heuris
 reward when the artifact has no score head. The chosen candidate's expected score is written
 to `intent_log.expected_score`. Lower the value to 1 for less latency.
 - Clarifying gate (`HERMIT_CLARIFY`, default on). The confidence cutoff is fitted split-conformally
-and stored in the probe artifact (0.9884 in the shipped probe). When no tool fires and intent
+and stored in the probe artifact (1.0000 in the shipped probe). When no tool fires and intent
 confidence lands below that cutoff without out-of-scope evidence, the API asks which of the top
 two intents the user means instead of guessing.
 - Persona auto-router. Coarse intent maps to UI persona mode (needs to hungry, sense to guard,

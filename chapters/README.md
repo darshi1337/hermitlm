@@ -43,7 +43,7 @@ For shorter topic summaries, see the split [README index](../README.md) and the 
 
 ## The one-paragraph version
 
-A user message becomes token IDs (chapter 2). Each ID becomes a 320-number vector plus a position vector (chapter 3). Six blocks of attention and SwiGLU mix those vectors (chapters 4–6). The last position produces 3,774 logits, and sampling picks one token at a time (chapter 8). In parallel, the final hidden state feeds tiny linear heads that classify intent and route tools (chapters 9–10). The whole 8.45M-parameter model is exported to ONNX, quantized from 36.3 MB to 9.2 MB, and runs in the browser (chapter 12).
+A user message becomes token IDs (chapter 2). Each ID becomes a 320-number vector plus a position vector (chapter 3). Six blocks of attention and SwiGLU mix those vectors (chapters 4–6). The last position produces 3,766 logits, and sampling picks one token at a time (chapter 8). In parallel, the final hidden state feeds tiny linear heads that classify intent and route tools (chapters 9–10). The whole 8.45M-parameter model is exported to ONNX, quantized from 36.3 MB to 9.2 MB, and runs in the browser (chapter 12).
 
 ---
 
@@ -51,15 +51,15 @@ A user message becomes token IDs (chapter 2). Each ID becomes a 320-number vecto
 
 | Quantity | Value | Source |
 |---|---|---|
-| Unique parameters | 8,453,126 | `hermitlm/training/model.py:208-209`, `docs/02-architecture.md:1-37` |
+| Unique parameters | 8,450,566 | `hermitlm/training/model.py:208-209`, `docs/02-architecture.md:1-37` |
 | Transformer blocks | 6 | `checkpoints/config.json:6` |
 | Hidden size | 320 | `checkpoints/config.json:5` |
 | Attention heads | 8, 40 dimensions each | `checkpoints/config.json:7`, `model.py:13` |
 | Feed-forward hidden size | 800 | `checkpoints/config.json:8` |
-| Vocabulary | 3,774 tokens | `data/tokenizer.json` |
+| Vocabulary | 3,766 tokens | `data/tokenizer.json` |
 | Maximum sequence | 512 tokens | `checkpoints/config.json:4` |
 | Training rows | 95,000 train / 5,000 eval | `data/train.jsonl`, `data/eval.jsonl` |
-| Best checkpoint | step 24,200, eval loss 0.6541 | `checkpoints/best_model.pt` |
+| Best checkpoint | step 27,200, eval loss 0.6601 | `checkpoints/best_model.pt` |
 | Web artifact | 9.2 MB quantized / 36.3 MB fp32 | `web/model.quant.onnx`, `web/model.onnx` |
 
 ---

@@ -8,7 +8,7 @@
 
 A model cannot read letters. It only understands whole numbers. So before any text reaches the crab, a **tokenizer** cuts the text into small pieces and gives each piece a number.
 
-Think of a box of 3,774 labeled Lego bricks. Most bricks are pieces of words (`hell`, `o`, `Ġcrab`). A few are special bricks: `<pad>`, `<|im_start|>` and `<|im_end|>`. The tokenizer finds the shortest description of your message using those bricks.
+Think of a box of 3,766 labeled Lego bricks. Most bricks are pieces of words (`hell`, `o`, `Ġcrab`). A few are special bricks: `<pad>`, `<|im_start|>` and `<|im_end|>`. The tokenizer finds the shortest description of your message using those bricks.
 
 **Byte-level** means the smallest ingredients are the 256 possible bytes. Any text, even an emoji, can be rebuilt from them.
 
@@ -29,7 +29,7 @@ flowchart LR
 | Property | Value |
 |---|---|
 | Model type | BPE |
-| Vocabulary size | **3,774** tokens |
+| Vocabulary size | **3,766** tokens |
 | Merge rules | **3,719** |
 | Pre-tokenizer | ByteLevel, `add_prefix_space: false` |
 | Special tokens | `<pad>` = 0, `<|im_start|>` = 1, `<|im_end|>` = 2 |
@@ -64,7 +64,7 @@ This keeps contractions together (`'s`, `'t`) and groups letters, numbers and pu
 25:     )
 ```
 
-Requested size was 4,096. The shipped file has 3,774 tokens because training stopped when no more useful merges existed.
+Requested size was 4,096. The shipped file has 3,766 tokens because training stopped when no more useful merges existed.
 
 A BPE merge rule is a pair of pieces that may be joined. The pair with the **lowest rank** is joined first. Two real rules from the file:
 
@@ -222,7 +222,7 @@ The rank stored in `tokenizer.json` is the order of those choices. At inference,
 
 $$ \Large \text{vocabulary size} = \text{special tokens} + \text{base bytes} + \text{learned merges} $$
 
-$$ \Large 3{,}774 = 3 + 52 + 3{,}719 $$
+$$ \Large 3{,}766 = 3 + 52 + 3{,}719 $$
 
 The 52 base byte symbols are the single-character tokens visible in `vocab`. The remaining 256 − 52 byte values only appear inside longer tokens, which is why the vocabulary has fewer than `3 + 256 + 3,719` entries.
 
@@ -245,7 +245,7 @@ $$ \Large \text{runtime reply limit} = 80 \text{ tokens} $$
 | File and lines | What it does |
 |---|---|
 | `web/tokenizer.js:7-8` | The byte-level split pattern |
-| `data/tokenizer.json` | 3,774 vocab entries and 3,719 merge rules |
+| `data/tokenizer.json` | 3,766 vocab entries and 3,719 merge rules |
 | `hermitlm/runtime/inference.py:81-86` | Chat prompt template |
 | `hermitlm/training/dataset.py:8-28` | Three row formats → one chat string |
 | `hermitlm/training/dataset.py:68-77` | The `x = ids[:-1]`, `y = ids[1:]` shift |

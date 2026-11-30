@@ -8,6 +8,15 @@ import torch
 from hermitlm.tools.decision_model import export_probe
 
 
+def _head_state(artifact: dict, name: str, head_key: str) -> dict:
+    """Support both legacy top-level heads and selection-format artifacts."""
+    selection = artifact.get("selection") or {}
+    heads = selection.get("heads", {}) if isinstance(selection, dict) else {}
+    if name in heads:
+        return heads[name]
+    return artifact[head_key]
+
+
 def test_export_probe_includes_priors_for_legacy_artifact(tmp_path):
     """The shipped probe predates head selection; its prior must still export."""
     probe = {
@@ -51,6 +60,7 @@ def test_web_probe_priors_match_artifact():
 def test_web_probe_scores_match_artifact():
     """Mirror web/intent.js classifyIntent() and compare with the API path."""
     from hermitlm.tools.decision_model import OPTION_LETTERS, LegacyHead, debias_level
+    from hermitlm.tools.heads import FittedHead
     from hermitlm.tools.prior import apply_prior
 
     artifact = torch.load("checkpoints/decision_probe.pt", map_location="cpu", weights_only=True)
@@ -59,7 +69,11 @@ def test_web_probe_scores_match_artifact():
 
     # API path: linear head, temperature, prior, softmax.
     lam = float(web["prior_lambda"])
-    head = LegacyHead(artifact["head7"], artifact["temperature7"], torch.device("cpu"))
+    state = _head_state(artifact, "coarse", "head7")
+    if "mean" in state and "std" in state:
+        head = FittedHead.from_dict(state)
+    else:
+        head = LegacyHead(state, float(artifact.get("temperature7", 1.0)), torch.device("cpu"))
     api_logp = apply_prior(head.log_probs(hidden.unsqueeze(0)), torch.tensor(web["priors"]["coarse"]), lam)[0]
     api_proba = torch.exp(api_logp)
 
@@ -85,7 +99,7 @@ def test_yes_head_parity_between_api_and_browser():
 
     artifact = torch.load("checkpoints/decision_probe.pt", map_location="cpu", weights_only=True)
     web = json.loads(Path("web/probe.json").read_text(encoding="utf-8"))
-    head = FittedHead.from_dict(artifact["head_yes"])
+    head = FittedHead.from_dict(_head_state(artifact, "yes", "head_yes"))
     hidden = torch.randn(len(web["head_yes"]["weight"][0]), generator=torch.Generator().manual_seed(1))
 
     api_lp = apply_prior(

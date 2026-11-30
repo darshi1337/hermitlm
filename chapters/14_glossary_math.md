@@ -16,7 +16,7 @@ From `checkpoints/config.json` and `hermitlm/config.py`:
 
 | Symbol | Name | Value |
 |---|---|---:|
-| `V` | vocabulary size | 3,774 |
+| `V` | vocabulary size | 3,766 |
 | `D` | `d_model` | 320 |
 | `L` | `n_layers` | 6 |
 | `H` | `n_heads` | 8 |
@@ -48,8 +48,8 @@ From `checkpoints/config.json` and `hermitlm/config.py`:
 | Coarse intents | 7 (`a`–`g`) |
 | Fine intents | 21 |
 | Tool classes | 4 (math, web, faq, chat) |
-| `escalation_threshold` (fitted) | 0.4248 |
-| `clarify_threshold` (fitted) | 0.9884 |
+| `escalation_threshold` (fitted) | 0.5140 |
+| `clarify_threshold` (fitted) | 1.0000 |
 | conformal target error | 0.1 |
 | `TOOL_THRESHOLD` | 0.5 |
 | `BEST_OF` | 3 |
@@ -68,7 +68,7 @@ From `checkpoints/config.json` and `hermitlm/config.py`:
 
 $$ \Large \text{chosen merge} = \arg\max_{a,b} \text{count}(a,b) $$
 
-$$ \Large \text{vocabulary size} = 3 + 52 + 3{,}719 = 3{,}774 $$
+$$ \Large \text{vocabulary size} = 3 + 52 + 3{,}719 = 3{,}766 $$
 
 $$ \Large \text{input tokens} = \text{ids}[0:-1] $$
 
@@ -176,9 +176,9 @@ $$ \Large P(\text{check } k \text{ decides}) = \left(\prod_{i=1}^{k-1}(1-p_i)\ri
 
 $$ \Large \text{dispatch tool when probe confidence} \geq 0.5 $$
 
-$$ \Large \text{escalate to web when } p_{\text{yes}} \geq 0.4248 $$
+$$ \Large \text{escalate to web when } p_{\text{yes}} \geq 0.5140 $$
 
-$$ \Large \text{ask for clarification when confidence} < 0.9884 \text{ and } p_{\text{yes}} < 0.4248 $$
+$$ \Large \text{ask for clarification when confidence} < 1.0000 \text{ and } p_{\text{yes}} < 0.5140 $$
 
 Split-conformal fitting uses `x_(i)`, the `i`-th sorted calibration score:
 
@@ -260,7 +260,7 @@ $$ \Large \text{paired CI} = \text{bootstrap distribution of }(\text{stat}_b-\te
 
 | Component | Calculation | Parameters |
 |---|---|---:|
-| Token embedding | 3,774 × 320 | 1,207,680 |
+| Token embedding | 3,766 × 320 | 1,205,120 |
 | Position embedding | 512 × 320 | 163,840 |
 | 6 × attention QKV | 6 × (320×960 + 960) | 1,848,960 |
 | 6 × attention output | 6 × (320×320 + 320) | 616,320 |
@@ -269,9 +269,9 @@ $$ \Large \text{paired CI} = \text{bootstrap distribution of }(\text{stat}_b-\te
 | 12 block LayerNorms | 12 × 640 | 7,680 |
 | Final LayerNorm | 640 | 640 |
 | LM head | tied | 0 |
-| **Unique total** | | **8,453,126** |
-| Duplicate tied weight | 3,774 × 320 | 1,207,680 |
-| **Raw checkpoint** | | **9,660,806** |
+| **Unique total** | | **8,450,566** |
+| Duplicate tied weight | 3,766 × 320 | 1,205,120 |
+| **Raw checkpoint** | | **9,655,686** |
 
 ---
 
@@ -356,12 +356,12 @@ These are real. They are listed so you do not debug them twice.
 
 | Issue | Details |
 |---|---|
-| Stale config default | `HermitConfig.vocab_size = 2833`; shipped tokenizer is 3,774 |
+| Stale config default | `HermitConfig.vocab_size = 2833`; shipped tokenizer is 3,766 |
 | Stale local web artifacts | Local ONNX has 2,831-token vocab; deploy CI regenerates it |
-| Three vocab eras | 2,833 default, 2,831 older PPO/DPO/final run, 3,774 current |
-| Two training runs | `best_model.pt` step 24,200; `final_model.pt` from an older 30k run |
-| Eval table vs reports | `docs/05-eval.md:19` reward 0.495 vs `eval_out/report.json` 0.378 |
-| Probe template vs human | 1.000 template accuracy vs 0.6212 on 126 hand-written rows |
+| Three vocab eras | 2,833 default, 2,831 older PPO/DPO/final run, 3,766 current |
+| Two training runs | `best_model.pt` step 27,200; `final_model.pt` from an older 30k run |
+| Eval table vs reports | `docs/05-eval.md:19` reward 0.405 vs `eval_out/sft/report.json` 0.405 |
+| Probe template vs human | 0.9985 template accuracy vs 0.4545 on 126 hand-written rows |
 | `--epochs 30` in retrain scripts | Neither probe trainer defines that flag; remove it |
 | Tags parsed only in user text | Generated tool tags are not rescanned |
 | No top-p in Python | top-p exists only in `web/model.js` |

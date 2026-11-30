@@ -16,9 +16,9 @@ Sometimes the crab does not know a fact. Then it raises a claw and asks a helper
 
 | Concept | In this repo |
 |---|---|
-| The crab's memory | 8,453,126 numbers called **parameters** |
+| The crab's memory | 8,450,566 numbers called **parameters** |
 | Reading a conversation | **6 transformer blocks** over at most **512 tokens** |
-| Words it knows | A **byte-level BPE vocabulary of 3,774 tokens** |
+| Words it knows | A **byte-level BPE vocabulary of 3,766 tokens** |
 | Asking which words matter | **Attention** with 8 heads of 40 dimensions |
 | The tiny second brain | **Probe heads** on the frozen final hidden state |
 | The helpers | **FAQ, Wolfram math, and web search** |
@@ -30,7 +30,7 @@ flowchart TD
     B --> C["Token + position embeddings (320 dims)"]
     C --> D["6 blocks: attention + SwiGLU"]
     D --> E["Final hidden state (320 dims)"]
-    D --> F["Logits: 3,774 scores"]
+    D --> F["Logits: 3,766 scores"]
     E --> G["Probe heads: intent + confused + tool"]
     F --> H["Temperature + top-k sample"]
     G --> I["Router: tool or chat"]
@@ -51,7 +51,7 @@ This textbook follows the code as it exists in the repository today.
 | Token and position embeddings | [3](03_embeddings.md) | Why the seat number is added to the meaning vector |
 | Causal self-attention | [4](04_attention.md) | Why the score is divided by √40 |
 | Pre-norm block with SwiGLU | [5](05_transformer_block.md) | Why the residual path is a "gradient highway" |
-| Full `HermitLM` | [6](06_gpt_model.md) | Where all 8,453,126 parameters live |
+| Full `HermitLM` | [6](06_gpt_model.md) | Where all 8,450,566 parameters live |
 | Training loop | [7](07_training.md) | Masked cross-entropy, AdamW, warmup and cosine decay |
 | Generation | [8](08_generation.md) | Temperature, top-k, top-p and stop tokens |
 | Tool router | [9](09_tools.md) | Tags, keywords, probes and escalation |
@@ -68,12 +68,12 @@ From `docs/02-architecture.md:1-37` and `checkpoints/config.json`:
 
 | Field | Value |
 |---|---|
-| Parameters | **8,453,126** unique (9,660,806 in the raw checkpoint file) |
+| Parameters | **8,450,566** unique (9,655,686 in the raw checkpoint file) |
 | Layers | 6 transformer blocks |
 | Hidden dim (`d_model`) | 320 |
 | Attention heads | 8 (40 dims per head) |
 | Feed-forward | 800 hidden, SwiGLU with SiLU |
-| Vocabulary | 3,774 byte-level BPE tokens |
+| Vocabulary | 3,766 byte-level BPE tokens |
 | Maximum sequence | 512 tokens |
 | Normalization | LayerNorm, pre-norm residual blocks |
 | Position | Learned embeddings |
@@ -92,7 +92,7 @@ From `docs/02-architecture.md:1-37` and `checkpoints/config.json`:
 87:        self.lm_head.weight = self.tok_emb.weight
 ```
 
-The raw `state_dict` stores that matrix twice. `param_count()` counts unique tensors, so it reports 8,453,126 and the raw sum is 9,660,806. The difference is exactly `3,774 × 320 = 1,207,680`.
+The raw `state_dict` stores that matrix twice. `param_count()` counts unique tensors, so it reports 8,450,566 and the raw sum is 9,655,686. The difference is exactly `3,766 × 320 = 1,205,120`.
 
 Chapter 6 derives the full count, term by term.
 
@@ -104,7 +104,7 @@ A modern 8-billion-parameter model stores about 1,000 times more numbers. Hermit
 
 - the hidden size is 320, not 4,096 or more
 - there are 6 blocks, not 32 or 80
-- the vocabulary is 3,774, not 100,000+
+- the vocabulary is 3,766, not 100,000+
 - the published artifact is quantized to 8-bit integers
 
 The same operations run at every scale. That is why this model is a good place to learn them.

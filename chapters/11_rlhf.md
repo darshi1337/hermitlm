@@ -317,7 +317,7 @@ Logged losses in `logs/dpo_margin.log` move from about 0.69 to 0.60, with 3 or 4
 
 | Checkpoint | Perplexity | Persona reward |
 |---|---:|---:|
-| SFT (`best_model.pt`) | 1.931 | 0.495 |
+| SFT (`best_model.pt`) | 1.933 | 0.405 |
 | PPO (`ppo_final.pt`) | 1.992 | **0.648** |
 | DPO (`dpo_final.pt`) | 1.930 | 0.449 |
 

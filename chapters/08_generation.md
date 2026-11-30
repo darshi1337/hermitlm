@@ -69,7 +69,7 @@ flowchart TD
 Steps:
 
 1. Truncate context to the last 512 IDs so positions stay in distribution.
-2. Run one forward pass and take only the last position's 3,774 logits.
+2. Run one forward pass and take only the last position's 3,766 logits.
 3. Divide by temperature and move to CPU float32.
 4. If `top_k > 0`, set every logit below the k-th largest to `−∞`.
 5. Softmax to a probability distribution.

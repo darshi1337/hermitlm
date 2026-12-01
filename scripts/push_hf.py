@@ -20,20 +20,21 @@ base_model: none
 
 # hermitlm-8M
 
-A ~8M parameter causal transformer that talks like a tiny crab in an aquatic world.
+A ~8.29M parameter causal transformer that talks like a tiny crab in an aquatic world.
 
-Architecture: 6 layers, hidden dim 320, 8 heads, SwiGLU FFN 800, learned positions,
-LayerNorm, weight-tied LM head. Vocab 3774 BPE, max sequence 512. See `config.json`.
+Architecture: 6 layers, hidden dim 320, 8 heads, SwiGLU FFN 800, **RoPE** (rotary Q/K, no learned
+position table), LayerNorm, weight-tied LM head. 8,286,726 unique parameters, vocab 3,766 BPE,
+max sequence 512. See `config.json`.
 
-Training: SFT for 32,000 steps on 104,200 examples — balanced templates plus ~4,200
-hand-written natural paraphrases, with `[mode crab]` persona-prefixed variants.
-The shipped checkpoint is the SFT model; PPO/DPO are optional stages in the repo.
+Training: SFT for 27,200 steps (of a 32,000-step schedule; stopped after eval plateaued) on
+104,200 examples — balanced templates plus ~4,200 hand-written natural paraphrases, with
+`[mode crab]` persona-prefixed variants. The shipped checkpoint is the SFT model; PPO/DPO are
+optional stages in the repo.
 
-Eval: perplexity 1.931, persona reward ~0.50 (sampling varies). On generated eval
-rows the 7-way probe scores 0.9998 and the 21-way head 0.9932. On 126 hand-written
-held-out messages the 7-way probe scores 0.6212 — the honest generalization gap.
-The tool-routing probe scores 0.725 on 80 hand-authored queries (web improved from
-0.15 to 0.65 after adding natural web queries and hard negatives).
+Eval: perplexity 1.931, persona reward ~0.46 (sampling varies). On generated eval rows the
+7-way probe scores 0.9988 and the 21-way head 0.9945. On 126 hand-written held-out messages the
+7-way probe scores 0.5303 and the 21-way head 0.3939 — the honest generalization gap. The
+tool-routing probe scores 0.7500 on 80 hand-authored queries.
 
 ## Files
 
@@ -41,7 +42,7 @@ The tool-routing probe scores 0.725 on 80 hand-authored queries (web improved fr
 - `config.json`: model and training config
 - `tokenizer.json`: byte-level BPE tokenizer
 - `model.onnx`: full-precision ONNX export for the browser UI
-- `model.quant.onnx`: uint8 quantized ONNX (~9MB)
+- `model.quant.onnx`: uint8 quantized ONNX (~9.9 MB)
 - `decision_probe.pt`: 7-way intent probe on frozen features
 - `decision_tool_probe.pt`: 4-way tool-routing probe (math/web/faq/chat)
 

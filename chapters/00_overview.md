@@ -16,7 +16,7 @@ Sometimes the crab does not know a fact. Then it raises a claw and asks a helper
 
 | Concept | In this repo |
 |---|---|
-| The crab's memory | 8,450,566 numbers called **parameters** |
+| The crab's memory | 8,286,726 numbers called **parameters** |
 | Reading a conversation | **6 transformer blocks** over at most **512 tokens** |
 | Words it knows | A **byte-level BPE vocabulary of 3,766 tokens** |
 | Asking which words matter | **Attention** with 8 heads of 40 dimensions |
@@ -27,7 +27,7 @@ Sometimes the crab does not know a fact. Then it raises a claw and asks a helper
 ```mermaid
 flowchart TD
     A["User: 'hello crab'"] --> B["Tokenizer: IDs 1,81,53,528,170,2,53,1,82,53"]
-    B --> C["Token + position embeddings (320 dims)"]
+    B --> C["Token embeddings (320 dims)"]
     C --> D["6 blocks: attention + SwiGLU"]
     D --> E["Final hidden state (320 dims)"]
     D --> F["Logits: 3,766 scores"]
@@ -58,11 +58,11 @@ This textbook follows the code as it exists in the repository today.
 | Component | Chapter | What you understand |
 |---|---|---|
 | Byte-level BPE tokenizer | [2](02_tokenization.md) | How text becomes IDs 0–3,765 |
-| Token and position embeddings | [3](03_embeddings.md) | Why the seat number is added to the meaning vector |
-| Positional encoding and RoPE | [4](04_positional_encoding.md) | Learned seats versus rotary relative attention |
+| Token embeddings | [3](03_embeddings.md) | One 320-vector per token ID |
+| Rotary positions and RoPE | [4](04_positional_encoding.md) | Why attention rotates Q and K by seat index |
 | Causal self-attention | [5](05_attention.md) | Why the score is divided by √40 |
 | Pre-norm block with SwiGLU | [6](06_transformer_block.md) | Why the residual path is a "gradient highway" |
-| Full `HermitLM` | [7](07_gpt_model.md) | Where all 8,450,566 parameters live |
+| Full `HermitLM` | [7](07_gpt_model.md) | Where all 8,286,726 parameters live |
 | Training loop | [8](08_training.md) | Masked cross-entropy, AdamW, warmup and cosine decay |
 | Generation | [9](09_generation.md) | Temperature, top-k, top-p and stop tokens |
 | Tool router | [10](10_tools.md) | Tags, keywords, probes and escalation |
@@ -79,7 +79,7 @@ From `docs/02-architecture.md:1-37` and `checkpoints/config.json`:
 
 | Field | Value |
 |---|---|
-| Parameters | **8,450,566** unique (9,655,686 in the raw checkpoint file) |
+| Parameters | **8,286,726** unique (9,491,846 in the raw checkpoint file) |
 | Layers | 6 transformer blocks |
 | Hidden dim (`d_model`) | 320 |
 | Attention heads | 8 (40 dims per head) |
@@ -87,23 +87,23 @@ From `docs/02-architecture.md:1-37` and `checkpoints/config.json`:
 | Vocabulary | 3,766 byte-level BPE tokens |
 | Maximum sequence | 512 tokens |
 | Normalization | LayerNorm, pre-norm residual blocks |
-| Position | Learned embeddings |
+| Position | RoPE (rotary Q/K, no learned table) |
 | LM head | Weight-tied with the token embedding |
 | Dropout | 0.1 during SFT, 0.0 during PPO/DPO |
 | Web artifact | uint8 dynamic quantization, 9,215,272 bytes |
 
 ### Why the checkpoint has more parameters
 
-`lm_head.weight` is the same tensor as `tok_emb.weight` (`hermitlm/training/model.py:86-87`):
+`lm_head.weight` is the same tensor as `tok_emb.weight` (`hermitlm/training/model.py:137-140`):
 
 ```python
-84:        self.lm_head = nn.Linear(config.d_model, config.vocab_size, bias=False)
-85:
-86:        # weight tying
-87:        self.lm_head.weight = self.tok_emb.weight
+137:        self.lm_head = nn.Linear(config.d_model, config.vocab_size, bias=False)
+138:
+139:        # weight tying
+140:        self.lm_head.weight = self.tok_emb.weight
 ```
 
-The raw `state_dict` stores that matrix twice. `param_count()` counts unique tensors, so it reports 8,450,566 and the raw sum is 9,655,686. The difference is exactly `3,766 × 320 = 1,205,120`.
+The raw `state_dict` stores that matrix twice. `param_count()` counts unique tensors, so it reports 8,286,726 and the raw sum is 9,491,846. The difference is exactly `3,766 × 320 = 1,205,120`.
 
 Chapter 7 derives the full count, term by term.
 

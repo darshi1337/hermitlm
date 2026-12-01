@@ -21,11 +21,11 @@ For shorter topic summaries, see the split [README index](../README.md) and the 
 
 | Chapter | What it explains |
 |---|---|
-| **[0: Overview](00_overview.md)** | What HermitLM is, the whole pipeline, the 8.45M parameter model |
+| **[0: Overview](00_overview.md)** | What HermitLM is, the whole pipeline, the 8.29M parameter model |
 | **[1: Setup and repository map](01_setup.md)** | Install, hardware, data files, checkpoints, retrain scripts |
 | **[2: Tokenization](02_tokenization.md)** | Byte-level BPE, special tokens, a real prompt turned into IDs |
-| **[3: Embeddings and positions](03_embeddings.md)** | Token vectors, learned positions, weight tying, parameter math |
-| **[4: Positional encoding and RoPE](04_positional_encoding.md)** | Learned seats versus rotary relative positions |
+| **[3: Embeddings and positions](03_embeddings.md)** | Token vectors, weight tying, parameter math |
+| **[4: Positional encoding and RoPE](04_positional_encoding.md)** | Rotary Q/K and why attention becomes relative |
 | **[5: Attention](05_attention.md)** | Q, K, V, scaling by √40, causal mask, a hand-computed head |
 | **[6: The transformer block](06_transformer_block.md)** | Pre-norm LayerNorm, residuals, SwiGLU, dropout |
 | **[7: The complete model](07_gpt_model.md)** | The forward pass, logits, loss, and the full parameter count |
@@ -44,7 +44,7 @@ For shorter topic summaries, see the split [README index](../README.md) and the 
 
 ## The one-paragraph version
 
-A user message becomes token IDs (chapter 2). Each ID becomes a 320-number vector plus a position vector (chapter 3). Six blocks of attention and SwiGLU mix those vectors (chapters 4–6). The last position produces 3,766 logits, and sampling picks one token at a time (chapter 9). In parallel, the final hidden state feeds tiny linear heads that classify intent and route tools (chapters 9–10). The whole 8.45M-parameter model is exported to ONNX, quantized from 36.3 MB to 9.2 MB, and runs in the browser (chapter 13).
+A user message becomes token IDs (chapter 2). Each ID becomes a 320-number vector (chapter 3); RoPE rotates queries and keys by seat index inside attention (chapter 4). Six blocks of attention and SwiGLU mix those vectors (chapters 5–6). The last position produces 3,766 logits, and sampling picks one token at a time (chapter 9). In parallel, the final hidden state feeds tiny linear heads that classify intent and route tools (chapters 10–11). The whole 8.29M-parameter model is exported to ONNX, quantized from 36.3 MB to 9.2 MB, and runs in the browser (chapter 13).
 
 ---
 
@@ -52,7 +52,7 @@ A user message becomes token IDs (chapter 2). Each ID becomes a 320-number vecto
 
 | Quantity | Value | Source |
 |---|---|---|
-| Unique parameters | 8,450,566 | `hermitlm/training/model.py:208-209`, `docs/02-architecture.md:1-37` |
+| Unique parameters | 8,286,726 | `hermitlm/training/model.py:257-258`, `docs/02-architecture.md:1-38` |
 | Transformer blocks | 6 | `checkpoints/config.json:6` |
 | Hidden size | 320 | `checkpoints/config.json:5` |
 | Attention heads | 8, 40 dimensions each | `checkpoints/config.json:7`, `model.py:13` |

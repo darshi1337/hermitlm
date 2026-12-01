@@ -18,29 +18,21 @@ There are two broad ways to give that label:
 1. **Absolute positions** — label chair 0, chair 1, chair 2, … and add that label to the guest.
 2. **Relative positions** — do not label chairs globally; instead teach the model how far apart any two guests are.
 
-HermitLM currently uses method 1. **RoPE** is a popular version of method 2.
+HermitLM uses method 2: every attention block applies **RoPE** (Rotary Position Embedding).
 
 ---
 
-## What Chapter 3 already does: learned absolute positions
+## The alternative: learned absolute positions
 
-`hermitlm/training/model.py` builds two embedding tables:
-
-$$ \Large \text{token parameters} = \text{vocab size} \times d_{\text{model}} $$
-
-$$ \Large \text{position parameters} = \text{maximum sequence length} \times d_{\text{model}} $$
-
-For this model:
-
-$$ \Large \text{token parameters} = 3{,}766 \times 320 = 1{,}205{,}120 $$
+The simplest version of method 1 gives every seat its own learned 320-vector. Before the RoPE retrain, HermitLM stored exactly that table:
 
 $$ \Large \text{position parameters} = 512 \times 320 = 163{,}840 $$
 
-The forward pass adds them:
+The forward pass added it to the token embedding:
 
 $$ \Large x_i = \text{token embedding}_i + \text{position embedding}_i $$
 
-Position `0` has one learned 320-vector, position `1` another, and so on up to `511`. This is simple and works well for a fixed 512-token window. The cost is that the position meaning is **absolute**: position 5 in a short prompt and position 5 in a long prompt use the same vector, and the model has no direct rule saying "these two tokens are 3 apart".
+Position `0` had one learned vector, position `1` another, and so on up to `511`. That works inside a fixed 512-token window, but it has two costs: the table is pure parameter overhead, and the model has no direct rule saying "these two tokens are 3 apart". RoPE removes both.
 
 ---
 
@@ -64,7 +56,7 @@ $$ \Large Q, K, V \in \mathbb{R}^{B \times H \times T \times 40} $$
 - `K` is the **key**: "what do I have to offer?"
 - `V` is the **value**: "here is my content."
 
-Every token position gets one query, one key and one value in every head. Without RoPE, the attention score is:
+Every token position gets one query, one key and one value in every head. The unrotated attention score is:
 
 $$ \Large \text{score}_{ij} = \frac{Q_i \cdot K_j}{\sqrt{40}} $$
 
@@ -244,21 +236,33 @@ def rotate_half(x):
     return torch.cat((-second, first), dim=-1)
 
 
-def apply_rope(q, k, cos, sin):
-    # q, k: (batch, heads, seq_len, head_dim)
-    # cos, sin: (seq_len, head_dim) -- broadcast over batch and heads
-    return (
-        q * cos + rotate_half(q) * sin,
-        k * cos + rotate_half(k) * sin,
-    )
+class RotaryEmbedding(nn.Module):
+    def __init__(self, head_dim, max_seq_len, base=10000.0):
+        inv_freq = 1.0 / (base ** (torch.arange(0, head_dim, 2).float() / head_dim))
+        freqs = torch.outer(torch.arange(max_seq_len).float(), inv_freq)
+        emb = torch.cat((freqs, freqs), dim=-1)
+        self.register_buffer("cos_cached", emb.cos(), persistent=False)
+        self.register_buffer("sin_cached", emb.sin(), persistent=False)
+
+    def forward(self, q, k):
+        # q, k: (batch, heads, seq_len, head_dim)
+        seq_len = q.size(-2)
+        cos = self.cos_cached[:seq_len].to(q.dtype)
+        sin = self.sin_cached[:seq_len].to(q.dtype)
+        return (
+            q * cos + rotate_half(q) * sin,
+            k * cos + rotate_half(k) * sin,
+        )
 ```
+
+This is the real implementation in `hermitlm/training/model.py:9-49`. The cosine and sine tables are registered with `persistent=False`, so they move with the model but are not saved in the checkpoint. They are rebuilt from the config at load time.
 
 Practical details:
 
 - Apply RoPE **after** the `Q` and `K` linear projections and the head reshape.
 - Apply it at **every** transformer block, not just once.
 - `V` is not rotated.
-- No `pos_emb` table is needed.
+- There is no `pos_emb` table.
 - The 512-token truncation still applies; RoPE does not magically give unlimited context, though its relative structure often extrapolates better than learned absolute positions.
 
 ---
@@ -275,25 +279,34 @@ Practical details:
 
 ## Does HermitLM use RoPE?
 
-**No.** The shipped model uses the learned absolute positions from Chapter 3.
+**Yes.** Every attention block constructs a `RotaryEmbedding` for its 40-dimensional heads and rotates queries and keys after the head reshape (`hermitlm/training/model.py:62` and `72-73`). The learned position table is gone.
 
-Switching would require:
+That changes the parameter count:
 
-1. Remove `pos_emb` from `HermitLM`.
-2. Add `apply_rope` inside `Attention.forward`.
-3. Retrain from scratch — the hidden states and logits all change.
-4. Retrain the probes, re-fit priors and conformal thresholds.
-5. Re-pin artifact hashes and re-export ONNX, quantized weights and `web/probe.json`.
+$$ \Large \text{old total} = 8{,}450{,}566 $$
 
-That is a much bigger change than fitting β or thresholds. The current 512-token window and small model make learned positions a reasonable choice.
+$$ \Large \text{removed table} = 163{,}840 $$
+
+$$ \Large \text{new total} = 8{,}286{,}726 $$
+
+The retrain rebuilt everything that depends on the model's hidden states:
+
+1. SFT weights. The old checkpoint stored a `pos_emb.weight` tensor and cannot load into the RoPE model.
+2. Intent probes and the tool-routing probe.
+3. Yes-score auxiliary heads, the probe prior and the conformal thresholds.
+4. Evaluation reports, ONNX export, quantized weights and `web/probe.json`.
+
+The RoPE model keeps the same 512-token window; the change is how position enters attention, not how much context the model accepts.
 
 ---
 
 ## Math and calculations
 
-### Position parameter count
+### Parameters removed by RoPE
 
-$$ \Large \text{position parameters} = 512 \times 320 = 163{,}840 $$
+$$ \Large \text{removed position table} = 512 \times 320 = 163{,}840 $$
+
+$$ \Large \text{trainable RoPE parameters} = 0 $$
 
 ### Head pairs in this model
 
@@ -315,11 +328,13 @@ $$ \Large (R_m q)^\top (R_n k) = q^\top R_{n-m} k $$
 
 ## Code you should remember
 
-- `hermitlm/training/model.py:79-80` — the two embedding tables used today.
-- `hermitlm/training/model.py:121` — `tok_emb(idx) + pos_emb(pos)`.
+- `hermitlm/training/model.py:9-12` — `rotate_half`.
+- `hermitlm/training/model.py:15-49` — `RotaryEmbedding` and its cached cosine/sine tables.
+- `hermitlm/training/model.py:62` — every attention block owns a rotary module.
+- `hermitlm/training/model.py:72-73` — `Q` and `K` are rotated before the score.
 - `hermitlm/tools/decision_model.py` — `max_seq_len` truncation on the rendered prompt.
-- Chapter 3 — the full learned-position worked example.
-- Chapter 5 — attention, where RoPE would be inserted if we adopted it.
+- Chapter 3 — the token embedding table.
+- Chapter 5 — attention, where RoPE sits.
 
 ---
 

@@ -15,7 +15,7 @@ The earlier chapters were a guided tour. This chapter is the **map and the dicti
 ```mermaid
 flowchart LR
 A[text] --> B[BPE IDs]
-B --> C[token + position embeddings]
+B --> C[token embeddings]
 C --> D[6 transformer blocks]
 D --> E[final norm]
 E --> F[logits]
@@ -96,7 +96,7 @@ $$ \Large \text{target tokens} = \text{ids}[1:] $$
 
 ### Chapter 3 — Embeddings
 
-$$ \Large h_0 = \text{token embedding} + \text{position embedding} $$
+$$ \Large h_0 = \text{token embedding} $$
 
 $$ \Large w \sim \mathcal{N}(0, 0.02^2) $$
 
@@ -281,17 +281,16 @@ $$ \Large \text{paired CI} = \text{bootstrap distribution of }(\text{stat}_b-\te
 | Component | Calculation | Parameters |
 |---|---|---:|
 | Token embedding | 3,766 × 320 | 1,205,120 |
-| Position embedding | 512 × 320 | 163,840 |
 | 6 × attention QKV | 6 × (320×960 + 960) | 1,848,960 |
 | 6 × attention output | 6 × (320×320 + 320) | 616,320 |
-| 6 × SwiGLU FFN | 6 × 3 × 320 × 800 | 4,608,006 |
+| 6 × SwiGLU FFN | 6 × 3 × 320 × 800 | 4,608,000 |
 | 6 × learnable `β` | 6 × 1 | 6 |
 | 12 block LayerNorms | 12 × 640 | 7,680 |
 | Final LayerNorm | 640 | 640 |
 | LM head | tied | 0 |
-| **Unique total** | | **8,450,566** |
+| **Unique total** | | **8,286,726** |
 | Duplicate tied weight | 3,766 × 320 | 1,205,120 |
-| **Raw checkpoint** | | **9,655,686** |
+| **Raw checkpoint** | | **9,491,846** |
 
 ---
 

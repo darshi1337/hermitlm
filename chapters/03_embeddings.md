@@ -6,21 +6,16 @@
 
 ## The 5-year-old analogy
 
-Imagine every Lego brick from chapter 2 gets two stickers:
+Imagine every Lego brick from chapter 2 gets a **meaning sticker**: where this piece belongs in a big room of ideas. That sticker is the token embedding.
 
-1. a **meaning sticker**: where this piece belongs in a big room of ideas
-2. a **seat sticker**: which position it occupies in the sentence
-
-The model adds the two stickers together. Now the same word in two different seats has two slightly different vectors, so the model can tell "crab" at the start from "crab" at the end.
+The model does not add a second "seat" sticker. Instead, chapter 4 rotates each token's query and key by an angle that depends on its seat. Position enters the attention math, not the embedding vector.
 
 ```mermaid
 flowchart LR
     A["token ID 528<br/>'hello'"] --> B["tok_emb lookup<br/>(3,766 × 320)"]
-    C["position 3"] --> D["pos_emb lookup<br/>(512 × 320)"]
-    B --> E["add: 320 numbers"]
-    D --> E
-    E --> F["dropout p=0.1"]
-    F --> G["first transformer block"]
+    B --> C["dropout p=0.1"]
+    C --> D["first transformer block"]
+    D -.-> E["RoPE inside attention<br/>(chapter 4)"]
 ```
 
 ---
@@ -31,17 +26,21 @@ A token ID is a label. A neural network cannot compare labels in a useful way. I
 
 An embedding table maps each ID to a 320-number vector. Think of a name tag that also carries a location. Words used in similar situations end up nearby. The model reads vectors, not IDs.
 
-HermitLM has two tables. The token table has 3,766 rows. The position table has 512 rows. Adding them gives each token a meaning vector and a place in the sentence.
+HermitLM has one embedding table. It has 3,766 rows, one per token ID, and turns each ID into a 320-number meaning vector. Positions are handled later, inside attention, by RoPE (chapter 4).
 
-## The two embedding tables
+## The token embedding table
 
-`hermitlm/training/model.py:73-76`:
+`hermitlm/training/model.py:122-129`:
 
 ```python
-73:        self.tok_emb = nn.Embedding(config.vocab_size, config.d_model)
-74:        self.pos_emb = nn.Embedding(config.max_seq_len, config.d_model)
-75:
-76:        self.drop = nn.Dropout(config.dropout)
+122: class HermitLM(nn.Module):
+123:     def __init__(self, config):
+124:         super().__init__()
+125:         self.config = config
+126:
+127:         self.tok_emb = nn.Embedding(config.vocab_size, config.d_model)
+128:
+129:         self.drop = nn.Dropout(config.dropout)
 ```
 
 With the shipped config:
@@ -49,29 +48,25 @@ With the shipped config:
 | Table | Shape | Parameters | Calculation |
 |---|---|---:|---|
 | `tok_emb` | 3,766 × 320 | 1,205,120 | 3,766 × 320 |
-| `pos_emb` | 512 × 320 | 163,840 | 512 × 320 |
-| **Both** | — | **1,368,960** | 1,205,120 + 163,840 |
 
-That is 16.2% of all 8,450,566 parameters. Chapter 7 accounts for the other 83.8%.
+That is 14.5% of all 8,286,726 parameters. Chapter 7 accounts for the other 85.5%.
 
 ---
 
-## The forward pass: adding meaning to position
+## The forward pass: lookup, then dropout
 
-`model.py:110-120`:
+`model.py:163-171`:
 
 ```python
-110:    def forward(self, idx, targets=None, return_hidden=False):
-111:        _B, T = idx.shape
-112:
-113:        pos = torch.arange(0, T, device=idx.device)
-114:
-115:        x = self.tok_emb(idx) + self.pos_emb(pos)
-116:        x = self.drop(x)
-117:
-118:        # causal mask
-119:        mask = torch.tril(torch.ones(T, T, device=idx.device)).bool()
-120:        mask = mask.unsqueeze(0).unsqueeze(0)
+163:    def forward(self, idx, targets=None, return_hidden=False):
+164:        _B, T = idx.shape
+165:
+166:        x = self.tok_emb(idx)
+167:        x = self.drop(x)
+168:
+169:        # causal mask
+170:        mask = torch.tril(torch.ones(T, T, device=idx.device)).bool()
+171:        mask = mask.unsqueeze(0).unsqueeze(0)
 ```
 
 Using the 10-token prompt from chapter 2:
@@ -79,12 +74,10 @@ Using the 10-token prompt from chapter 2:
 | Step | Shape | Values |
 |---|---|---|
 | `idx` | `(1, 10)` | `[1, 81, 53, 528, 170, 2, 53, 1, 82, 53]` |
-| `pos` | `(10,)` | `[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]` |
 | `tok_emb(idx)` | `(1, 10, 320)` | one 320-vector per token ID |
-| `pos_emb(pos)` | `(1, 10, 320)` | one 320-vector per seat |
-| `x` | `(1, 10, 320)` | element-wise sum |
+| `x` | `(1, 10, 320)` | the same vectors after dropout |
 
-The addition is broadcast: position 0's vector is added to every batch row at sequence position 0, position 1's vector to position 1, and so on.
+The lookup is a table read. Sequence position does not change the vector: the first `hello` and the second `hello` in a prompt start with the same 320 numbers. Their **seat** is injected later, when attention rotates queries and keys.
 
 ### A tiny numeric picture
 
@@ -92,11 +85,10 @@ The real vectors have 320 entries. A three-dimensional toy version shows the ide
 
 ```text
 tok_emb("hello") = [0.8, -0.2, 0.5]
-pos_emb(3)       = [0.1,  0.4, -0.3]
-x(3)             = [0.9,  0.2,  0.2]
+tok_emb("crab")  = [0.1,  0.4, -0.3]
 ```
 
-The same `hello` at position 7 would use `pos_emb(7)` instead, producing a different `x`.
+Every occurrence of `hello` looks up the same row. RoPE makes the two occurrences behave differently inside attention, even though their embedding rows are identical.
 
 ---
 
@@ -169,7 +161,7 @@ flowchart LR
 
 ### Why tie?
 
-1. It removes 1,205,120 parameters, about 12.5% of the raw checkpoint.
+1. It removes 1,205,120 parameters, about 12.7% of the raw checkpoint.
 2. The model must use the same geometry for reading and writing words, which acts as a regularizer.
 
 The cost: `param_count()` must count unique tensors. `model.py:208-209` does exactly that:
@@ -179,7 +171,7 @@ The cost: `param_count()` must count unique tensors. `model.py:208-209` does exa
 209:        return sum(p.numel() for p in self.parameters())
 ```
 
-PyTorch returns the tied weight once, so the answer is 8,450,566, not 9,655,686.
+PyTorch returns the tied weight once, so the answer is 8,286,726, not 9,491,846.
 
 ---
 
@@ -206,9 +198,9 @@ It also overwrites `pad_id`, `bos_id` and `eos_id` from the tokenizer's special 
 
 ## Quick mind-test
 
-Take token ID 170 (`Ġcrab`). Its embedding is a 320-number vector. Position ID 3 adds another 320-number vector. What shape reaches the first block?
+Take token ID 170 (`Ġcrab`). Its embedding is a 320-number vector. Position 3 does not add a second vector. What shape reaches the first block?
 
-The answer is `(320,)`. The vectors have the same shape, so addition keeps 320 numbers. The batch dimension makes it `(1, 320)` for one prompt, or `(B, T, 320)` for a batch.
+The answer is `(320,)`. The batch dimension makes it `(1, 320)` for one prompt, or `(B, T, 320)` for a batch. Position enters inside the block when RoPE rotates the query and key.
 
 ## Math and calculations
 
@@ -216,19 +208,19 @@ The answer is `(320,)`. The vectors have the same shape, so addition keeps 320 n
 
 $$ \Large P_{\text{tokens}} = 3{,}766 \times 320 = 1{,}205{,}120 $$
 
-$$ \Large P_{\text{positions}} = 512 \times 320 = 163{,}840 $$
+$$ \Large P_{\text{positions}} = 0 $$
 
-$$ \Large P_{\text{embeddings}} = 1{,}205{,}120 + 163{,}840 = 1{,}368{,}960 $$
+RoPE stores only fixed cosine and sine buffers, so it adds no trainable position table.
 
 ### Fraction of the model
 
-$$ \Large \text{embedding share} = \frac{1{,}368{,}960}{8{,}450{,}566} = 0.16200 = 16.2\% $$
+$$ \Large \text{embedding share} = \frac{1{,}205{,}120}{8{,}286{,}726} = 0.14543 = 14.5\% $$
 
 ### Saved by weight tying
 
-$$ \Large \text{untied parameter count} = 8{,}450{,}566 + 1{,}205{,}120 = 9{,}655{,}686 $$
+$$ \Large \text{untied parameter count} = 8{,}286{,}726 + 1{,}205{,}120 = 9{,}491{,}846 $$
 
-$$ \Large \text{saved by tying} = \frac{1{,}205{,}120}{9{,}655{,}686} = 12.5\% $$
+$$ \Large \text{saved by tying} = \frac{1{,}205{,}120}{9{,}491{,}846} = 12.7\% $$
 
 ### Dropout scaling
 
@@ -254,10 +246,10 @@ Real rows are short (about 20 words, well under 512 tokens), so the true number 
 
 | File and lines | What it does |
 |---|---|
-| `hermitlm/training/model.py:73-76` | The two embedding tables and dropout |
-| `hermitlm/training/model.py:110-120` | Embedding lookup, addition, causal mask |
-| `hermitlm/training/model.py:84-87` | Weight tying |
-| `hermitlm/training/model.py:91-98` | Normal initialization with σ = 0.02 |
+| `hermitlm/training/model.py:122-129` | Token embedding table and dropout |
+| `hermitlm/training/model.py:163-171` | Embedding lookup, dropout, causal mask |
+| `hermitlm/training/model.py:137-140` | Weight tying |
+| `hermitlm/training/model.py:144-151` | Normal initialization with σ = 0.02 |
 | `hermitlm/training/train.py:63-81` | Override IDs from the tokenizer |
 
 ---

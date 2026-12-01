@@ -81,7 +81,7 @@ The coarse buckets on the 95k training set:
 
 The model is frozen. `forward_with_hidden_layers` (`model.py:155-168`) returns all six block outputs, so the trainer can pick the best layer.
 
-**Right padding is essential.** Adding zeros to the left would shift every learned position embedding, and `docs/07-decision-model.md:66` records a 30-point accuracy loss when that happened.
+**Right padding is essential.** Adding zeros to the left would shift every real token's RoPE angle, and `docs/07-decision-model.md:66` records a 30-point accuracy loss when that happened.
 
 ---
 
@@ -411,7 +411,7 @@ $$ \Large \text{tool head parameters} = 4 \times 320 + 4 = 1{,}284 $$
 
 $$ \Large \text{probe total} = 2{,}247+642+6{,}741+1{,}284 = 10{,}914 $$
 
-That is 0.13% of the 8,450,566-parameter chat model.
+That is 0.13% of the 8,286,726-parameter chat model.
 
 ### Probe artifact size
 

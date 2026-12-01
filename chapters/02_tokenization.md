@@ -220,7 +220,7 @@ The model never sees `y[t]`. It sees `x[0..t]` and must guess `y[t]`. This is th
 
 For a batch of two rows of lengths 10 and 7, `T = 10`. The second row has `attention_mask = [1,1,1,1,1,1,1,0,0,0]`. The loss divides by the total number of ones, so padding never changes the answer.
 
-> Padding is **right** padding. `docs/07-decision-model.md:66` records that left padding once cost 30 points of probe accuracy, because learned position embeddings see the wrong positions.
+> Padding is **right** padding. `docs/07-decision-model.md:66` records that left padding once cost 30 points of probe accuracy. Position is encoded by seat index — learned vectors then, RoPE angles now — so left padding shifts every real token.
 
 ---
 

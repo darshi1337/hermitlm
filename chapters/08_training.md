@@ -6,7 +6,7 @@
 
 ## The 5-year-old analogy
 
-Give the crab a sentence with the last word covered. It guesses. You tell it how wrong it was. It adjusts its 8.45 million knobs by a tiny amount. Repeat 32,000 times, with the "how wrong" signal getting smaller and smaller over time.
+Give the crab a sentence with the last word covered. It guesses. You tell it how wrong it was. It adjusts its 8.29 million knobs by a tiny amount. Repeat 32,000 times, with the "how wrong" signal getting smaller and smaller over time.
 
 Two rules make this work:
 

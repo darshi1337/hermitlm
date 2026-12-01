@@ -44,6 +44,32 @@ Position `0` has one learned 320-vector, position `1` another, and so on up to `
 
 ---
 
+## Before rotation: where Q and K come from
+
+RoPE rotates **queries** and **keys**, so it helps to see how they are built. Chapter 5 walks through attention in full; this is just the part RoPE touches.
+
+Each block receives a tensor `x` of shape `(B, T, 320)`: batch size, sequence length, hidden width. One linear layer produces all three projections at once:
+
+$$ \Large \text{QKV} = x W_{\text{qkv}} + b_{\text{qkv}} $$
+
+`W_qkv` has shape `320 × 960` because it stacks three 320-wide results. The tensor is reshaped into heads:
+
+$$ \Large \text{QKV} \in \mathbb{R}^{B \times T \times 3 \times H \times d_{\text{head}}} $$
+
+with `H = 8` heads and `d_head = 40`. After permuting, the three pieces are:
+
+$$ \Large Q, K, V \in \mathbb{R}^{B \times H \times T \times 40} $$
+
+- `Q` is the **query**: "what am I looking for?"
+- `K` is the **key**: "what do I have to offer?"
+- `V` is the **value**: "here is my content."
+
+Every token position gets one query, one key and one value in every head. Without RoPE, the attention score is:
+
+$$ \Large \text{score}_{ij} = \frac{Q_i \cdot K_j}{\sqrt{40}} $$
+
+RoPE steps in **just before this dot product**. It replaces `Q` and `K` with rotated versions; `V` is left alone.
+
 ## The core idea of RoPE
 
 **RoPE** stands for **Rotary Position Embedding**.

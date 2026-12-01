@@ -11,7 +11,7 @@ This is a chapter set that explains **how HermitLM is built, trained, tuned, exp
 | 3️⃣ **Annotated code** | Short quotes with `file:line` | Read the real implementation |
 | 4️⃣ **Diagram** | Mermaid | Watch data move through the system |
 
-Every chapter ends with a **Math and calculations** section. Chapter 14 collects every formula into one sheet.
+Every chapter ends with a **Math and calculations** section. Chapter 15 collects every formula into one sheet.
 
 For shorter topic summaries, see the split [README index](../README.md) and the files under `docs/`.
 
@@ -25,17 +25,18 @@ For shorter topic summaries, see the split [README index](../README.md) and the 
 | **[1: Setup and repository map](01_setup.md)** | Install, hardware, data files, checkpoints, retrain scripts |
 | **[2: Tokenization](02_tokenization.md)** | Byte-level BPE, special tokens, a real prompt turned into IDs |
 | **[3: Embeddings and positions](03_embeddings.md)** | Token vectors, learned positions, weight tying, parameter math |
-| **[4: Attention](04_attention.md)** | Q, K, V, scaling by √40, causal mask, a hand-computed head |
-| **[5: The transformer block](05_transformer_block.md)** | Pre-norm LayerNorm, residuals, SwiGLU, dropout |
-| **[6: The complete model](06_gpt_model.md)** | The forward pass, logits, loss, and the full parameter count |
-| **[7: Data and training](07_training.md)** | 95,000 rows, masked cross-entropy, AdamW, warmup + cosine, checkpoints |
-| **[8: Generation](08_generation.md)** | Temperature, top-k, top-p, stop tokens, best-of-N, streaming |
-| **[9: Tools and routing](09_tools.md)** | Function tags, keywords, probe routing, confusion escalation |
-| **[10: The decision model](10_decision_model.md)** | Frozen hidden states, linear heads, calibration, metrics, 7 and 21 intents |
-| **[11: RLHF with PPO and DPO](11_rlhf.md)** | Persona reward, clipped surrogate, GAE, preference loss |
-| **[12: Export and the browser](12_export_browser.md)** | ONNX, uint8 quantization, onnxruntime-web, SHA-256 cache keys |
-| **[13: Evaluation](13_evaluation.md)** | Perplexity, persona reward, tool triggers, ECE, bootstrap intervals |
-| **[14: Glossary and formula sheet](14_glossary_math.md)** | Every formula, hyperparameter, file and caveat in one place |
+| **[4: Positional encoding and RoPE](04_positional_encoding.md)** | Learned seats versus rotary relative positions |
+| **[5: Attention](05_attention.md)** | Q, K, V, scaling by √40, causal mask, a hand-computed head |
+| **[6: The transformer block](06_transformer_block.md)** | Pre-norm LayerNorm, residuals, SwiGLU, dropout |
+| **[7: The complete model](07_gpt_model.md)** | The forward pass, logits, loss, and the full parameter count |
+| **[8: Data and training](08_training.md)** | 95,000 rows, masked cross-entropy, AdamW, warmup + cosine, checkpoints |
+| **[9: Generation](09_generation.md)** | Temperature, top-k, top-p, stop tokens, best-of-N, streaming |
+| **[10: Tools and routing](10_tools.md)** | Function tags, keywords, probe routing, confusion escalation |
+| **[11: The decision model](11_decision_model.md)** | Frozen hidden states, linear heads, calibration, metrics, 7 and 21 intents |
+| **[12: RLHF with PPO and DPO](12_rlhf.md)** | Persona reward, clipped surrogate, GAE, preference loss |
+| **[13: Export and the browser](13_export_browser.md)** | ONNX, uint8 quantization, onnxruntime-web, SHA-256 cache keys |
+| **[14: Evaluation](14_evaluation.md)** | Perplexity, persona reward, tool triggers, ECE, bootstrap intervals |
+| **[15: Glossary and formula sheet](15_glossary_math.md)** | Every formula, hyperparameter, file and caveat in one place |
 
 > Start at chapter 0 and read in order. Each chapter uses the vocabulary of the ones before it.
 
@@ -43,7 +44,7 @@ For shorter topic summaries, see the split [README index](../README.md) and the 
 
 ## The one-paragraph version
 
-A user message becomes token IDs (chapter 2). Each ID becomes a 320-number vector plus a position vector (chapter 3). Six blocks of attention and SwiGLU mix those vectors (chapters 4–6). The last position produces 3,766 logits, and sampling picks one token at a time (chapter 8). In parallel, the final hidden state feeds tiny linear heads that classify intent and route tools (chapters 9–10). The whole 8.45M-parameter model is exported to ONNX, quantized from 36.3 MB to 9.2 MB, and runs in the browser (chapter 12).
+A user message becomes token IDs (chapter 2). Each ID becomes a 320-number vector plus a position vector (chapter 3). Six blocks of attention and SwiGLU mix those vectors (chapters 4–6). The last position produces 3,766 logits, and sampling picks one token at a time (chapter 9). In parallel, the final hidden state feeds tiny linear heads that classify intent and route tools (chapters 9–10). The whole 8.45M-parameter model is exported to ONNX, quantized from 36.3 MB to 9.2 MB, and runs in the browser (chapter 13).
 
 ---
 

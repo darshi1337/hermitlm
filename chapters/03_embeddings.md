@@ -52,7 +52,7 @@ With the shipped config:
 | `pos_emb` | 512 × 320 | 163,840 | 512 × 320 |
 | **Both** | — | **1,368,960** | 1,205,120 + 163,840 |
 
-That is 16.2% of all 8,450,566 parameters. Chapter 6 accounts for the other 83.8%.
+That is 16.2% of all 8,450,566 parameters. Chapter 7 accounts for the other 83.8%.
 
 ---
 
@@ -262,4 +262,4 @@ Real rows are short (about 20 words, well under 512 tokens), so the true number 
 
 ---
 
-**Next:** [Chapter 4 — Attention](04_attention.md)
+**Next:** [Chapter 4 — Positional encoding and RoPE](04_positional_encoding.md)

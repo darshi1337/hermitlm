@@ -135,7 +135,7 @@ One training row looks like this:
 | `checkpoints/dpo/dpo_final.pt` | — | Optional DPO policy |
 | `checkpoints/config.json` | 578 bytes | Hyperparameters of the current run |
 
-> ⚠️ The artifacts span three vocabulary eras: 2,833 (config default), 2,831 (older PPO/DPO/final run) and 3,766 (the shipped tokenizer and best model). Chapter 6 explains how `sync_config_with_tokenizer` resolves this.
+> ⚠️ The artifacts span three vocabulary eras: 2,833 (config default), 2,831 (older PPO/DPO/final run) and 3,766 (the shipped tokenizer and best model). Chapter 7 explains how `sync_config_with_tokenizer` resolves this.
 
 ---
 
@@ -170,7 +170,7 @@ python -m http.server 8000
 
 The page downloads `model.quant.onnx`, `tokenizer.json` and `probe.json`, then runs everything locally.
 
-> The local `web/` folder currently contains an older ONNX with a 2,831-token vocabulary. The deploy workflow regenerates all web artifacts from the current checkpoint. Chapter 12 covers this mismatch.
+> The local `web/` folder currently contains an older ONNX with a 2,831-token vocabulary. The deploy workflow regenerates all web artifacts from the current checkpoint. Chapter 13 covers this mismatch.
 
 ---
 

@@ -37,15 +37,15 @@ stay in persona when `p_yes` is low; an out-of-scope one escalates to web search
 
 ## 📖 How it works
 
-A 15-chapter textbook explains the project step by step, with analogies, worked calculations,
+A 16-chapter textbook explains the project step by step, with analogies, worked calculations,
 annotated code and diagrams. Formulas are written in LaTeX and render on GitHub; start at
 [chapters/00_overview.md](../chapters/00_overview.md), or use the [chapter index](../chapters/README.md).
 
 | Topic | Chapter |
 |---|---|
-| Tokenization, embeddings, attention, transformer blocks | [0–5](../chapters/README.md) |
-| Full model, training loop, generation | [6–8](../chapters/README.md) |
-| Tools, decision model, PPO/DPO | [9–11](../chapters/README.md) |
-| ONNX export, browser inference, evaluation | [12–14](../chapters/README.md) |
+| Tokenization, embeddings, positions, attention | [0–5](../chapters/README.md) |
+| Transformer block, full model, training, generation | [6–9](../chapters/README.md) |
+| Tools, decision model, PPO/DPO | [10–12](../chapters/README.md) |
+| ONNX export, browser inference, evaluation, glossary | [13–15](../chapters/README.md) |
 
-Every formula and hyperparameter is collected in [Chapter 14](../chapters/14_glossary_math.md).
+Every formula and hyperparameter is collected in [Chapter 15](../chapters/15_glossary_math.md).

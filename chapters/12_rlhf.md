@@ -1,4 +1,4 @@
-# Chapter 11 — RLHF with PPO and DPO
+# Chapter 12 — RLHF with PPO and DPO
 
 > *Supervised training teaches the crab to talk. Preference tuning teaches it to stay in character.*
 
@@ -89,7 +89,7 @@ An empty reply returns `−3.0`.
 
 For the keyword-stuffing example: overlap credit `+0.8`, repetition penalty `1.5 × (1 − 1/5) = 1.5 × 0.8 = 1.2`, so `0.8 − 1.2 = −0.4` before other terms.
 
-This scorecard is also used for best-of-N reranking (chapter 8) and for building DPO pairs.
+This scorecard is also used for best-of-N reranking (chapter 9) and for building DPO pairs.
 
 ---
 
@@ -407,4 +407,4 @@ The shipped model uses SFT only. PPO and DPO checkpoints remain optional demos f
 
 ---
 
-**Next:** [Chapter 12 — Export and the browser](12_export_browser.md)
+**Next:** [Chapter 13 — Export and the browser](13_export_browser.md)

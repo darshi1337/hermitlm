@@ -1,4 +1,4 @@
-# Chapter 14 — Glossary and Formula Sheet
+# Chapter 15 — Glossary and Formula Sheet
 
 > *Everything in one place. Use it as a reference while you read the code.*
 
@@ -102,7 +102,7 @@ $$ \Large w \sim \mathcal{N}(0, 0.02^2) $$
 
 $$ \Large \text{dropout scale} = \frac{1}{0.9} = 1.111 $$
 
-### Chapter 4 — Attention
+### Chapter 5 — Attention
 
 $$ \Large d_{\text{head}} = \frac{320}{8} = 40 $$
 
@@ -110,7 +110,7 @@ $$ \Large Q, K, V = \text{split}(x W_{\text{qkv}}) $$
 
 $$ \Large \text{scores} = \frac{Q K^T}{\sqrt{40}} $$
 
-### Chapter 5 — Transformer block
+### Chapter 6 — Transformer block
 
 $$ \Large \mu = \text{mean}(x) $$
 
@@ -130,7 +130,7 @@ $$ \Large x \leftarrow x + \text{FFN}(\text{norm}_2(x)) $$
 
 $$ \Large \frac{\partial}{\partial x}\left(x+f(x)\right) = I + \frac{\partial f}{\partial x} $$
 
-### Chapter 6 — Full model
+### Chapter 7 — Full model
 
 $$ \Large \text{logits} = \text{output head}\left(\text{final norm}\left(\text{block}_6\left(\ldots \text{block}_1(h_0)\right)\right)\right) $$
 
@@ -142,7 +142,7 @@ $$ \Large \text{unique parameters} = 8{,}450{,}566 $$
 
 $$ \Large \text{raw state dict entries} = 9{,}655{,}686 $$
 
-### Chapter 7 — Training
+### Chapter 8 — Training
 
 $$ \Large \text{CE}_{ij} = -\log q_{ij,y_{ij}} $$
 
@@ -172,7 +172,7 @@ $$ \Large \theta_t = \theta_{t-1} - \eta\frac{\hat{m}_t}{\sqrt{\hat{v}_t}+\varep
 
 $$ \Large g \leftarrow g \cdot \min\left(1, \frac{1}{\|g\|_2}\right) $$
 
-### Chapter 8 — Generation
+### Chapter 9 — Generation
 
 $$ \Large z_v = \frac{\text{logit}_v}{T} $$
 
@@ -190,7 +190,7 @@ $$ \Large \text{next token} \sim \text{multinomial}(p') $$
 
 $$ \Large \text{stop when next token} \in \{\text{eos}, \text{bos}\} $$
 
-### Chapter 9 — Tools
+### Chapter 10 — Tools
 
 $$ \Large P(\text{check } k \text{ decides}) = \left(\prod_{i=1}^{k-1}(1-p_i)\right)p_k $$
 
@@ -208,7 +208,7 @@ $$ \Large i = \min\left(n, \max\left(1, \lceil(n+1)q\rceil\right)\right) $$
 
 $$ \Large \text{threshold} = x_{(i)}, \quad n = 955 $$
 
-### Chapter 10 — Decision model
+### Chapter 11 — Decision model
 
 $$ \Large x = \frac{h-\mu}{\sigma} $$
 
@@ -250,7 +250,7 @@ $$ \Large \text{macro F1} = \frac{1}{K}\sum_{c=1}^{K}\frac{2 P_c R_c}{P_c+R_c} $
 
 $$ \Large \text{95\% CI} = \left[\text{2.5th percentile}, \text{97.5th percentile}\right] $$
 
-### Chapter 11 — RLHF
+### Chapter 12 — RLHF
 
 Score-head reranking uses the calibrated levels `level_k` from `web/probe.json`:
 
@@ -258,7 +258,7 @@ $$ \Large \text{expected} = \sum_{k=0}^{4} \text{level}_k\,p_k $$
 
 $$ \Large R = 2\min(\text{overlap}, 0.4) - 1.5\,\text{repetition} - \text{length penalty} - \text{style penalty} - 3\,\text{break-phrase count} $$
 
-### Chapter 12 — Export
+### Chapter 13 — Export
 
 $$ \Large \text{scale} = \frac{r_{\max}-r_{\min}}{255} $$
 
@@ -266,7 +266,7 @@ $$ \Large \text{zero point} = \text{round}\left(-\frac{r_{\min}}{\text{scale}}\r
 
 $$ \Large q = \text{clip}\left(\text{round}\left(\frac{r}{\text{scale}}\right)+\text{zero point}, 0, 255\right) $$
 
-### Chapter 13 — Evaluation
+### Chapter 14 — Evaluation
 
 $$ \Large \text{PPL} = 1.929 $$
 

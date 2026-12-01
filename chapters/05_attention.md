@@ -1,4 +1,4 @@
-# Chapter 4 — Attention: The Secret Sauce
+# Chapter 5 — Attention: The Secret Sauce
 
 > *Attention is how one word asks every earlier word: "how much do you matter to me right now?"*
 
@@ -273,7 +273,7 @@ $$ \Large \text{attention FLOPs per block} = 335{,}544{,}320 $$
 
 $$ \Large \text{attention FLOPs in six blocks} = 2{,}013{,}265{,}920 $$
 
-Compare with the feed-forward network (chapter 5): about 4,718,592,000 FLOPs. Attention is roughly 30% of one forward pass at this sequence length.
+Compare with the feed-forward network (chapter 6): about 4,718,592,000 FLOPs. Attention is roughly 30% of one forward pass at this sequence length.
 
 ### Softmax with a masked score
 
@@ -296,4 +296,4 @@ Subtracting the maximum keeps the exponentials in a safe range. With `z = −∞
 
 ---
 
-**Next:** [Chapter 5 — The transformer block](05_transformer_block.md)
+**Next:** [Chapter 6 — The transformer block](06_transformer_block.md)

@@ -57,18 +57,19 @@ This textbook follows the code as it exists in the repository today.
 
 | Component | Chapter | What you understand |
 |---|---|---|
-| Byte-level BPE tokenizer | [2](02_tokenization.md) | How text becomes IDs 0–3,773 |
+| Byte-level BPE tokenizer | [2](02_tokenization.md) | How text becomes IDs 0–3,765 |
 | Token and position embeddings | [3](03_embeddings.md) | Why the seat number is added to the meaning vector |
-| Causal self-attention | [4](04_attention.md) | Why the score is divided by √40 |
-| Pre-norm block with SwiGLU | [5](05_transformer_block.md) | Why the residual path is a "gradient highway" |
-| Full `HermitLM` | [6](06_gpt_model.md) | Where all 8,450,566 parameters live |
-| Training loop | [7](07_training.md) | Masked cross-entropy, AdamW, warmup and cosine decay |
-| Generation | [8](08_generation.md) | Temperature, top-k, top-p and stop tokens |
-| Tool router | [9](09_tools.md) | Tags, keywords, probes and escalation |
-| Decision model | [10](10_decision_model.md) | Linear heads, Platt targets, temperature, ECE |
-| PPO and DPO | [11](11_rlhf.md) | Persona reward, clipped objectives, preference pairs |
-| ONNX and quantization | [12](12_export_browser.md) | 36.3 MB → 9.2 MB and browser inference |
-| Evaluation | [13](13_evaluation.md) | Perplexity 1.929, reward, calibration metrics |
+| Positional encoding and RoPE | [4](04_positional_encoding.md) | Learned seats versus rotary relative attention |
+| Causal self-attention | [5](05_attention.md) | Why the score is divided by √40 |
+| Pre-norm block with SwiGLU | [6](06_transformer_block.md) | Why the residual path is a "gradient highway" |
+| Full `HermitLM` | [7](07_gpt_model.md) | Where all 8,450,566 parameters live |
+| Training loop | [8](08_training.md) | Masked cross-entropy, AdamW, warmup and cosine decay |
+| Generation | [9](09_generation.md) | Temperature, top-k, top-p and stop tokens |
+| Tool router | [10](10_tools.md) | Tags, keywords, probes and escalation |
+| Decision model | [11](11_decision_model.md) | Linear heads, Platt targets, temperature, ECE |
+| PPO and DPO | [12](12_rlhf.md) | Persona reward, clipped objectives, preference pairs |
+| ONNX and quantization | [13](13_export_browser.md) | 36.3 MB → 9.2 MB and browser inference |
+| Evaluation | [14](14_evaluation.md) | Perplexity 1.933, reward, calibration metrics |
 
 ---
 
@@ -104,7 +105,7 @@ From `docs/02-architecture.md:1-37` and `checkpoints/config.json`:
 
 The raw `state_dict` stores that matrix twice. `param_count()` counts unique tensors, so it reports 8,450,566 and the raw sum is 9,655,686. The difference is exactly `3,766 × 320 = 1,205,120`.
 
-Chapter 6 derives the full count, term by term.
+Chapter 7 derives the full count, term by term.
 
 ---
 
@@ -154,7 +155,7 @@ The ONNX export wraps the model so that **one forward pass returns both `logits`
 | `data/tool_train.jsonl` | 5,038 | tool-routing training data |
 | `data/tool_eval.jsonl` | 80 | 20 rows per tool class |
 
-Every SFT row has three keys: `input`, `output`, and `type`. The `type` is one of 21 fine labels such as `greeting`, `food`, `temp_cold`, `breathing`, or `confused`. Chapter 10 maps those 21 labels to 7 coarse intents.
+Every SFT row has three keys: `input`, `output`, and `type`. The `type` is one of 21 fine labels such as `greeting`, `food`, `temp_cold`, `breathing`, or `confused`. Chapter 11 maps those 21 labels to 7 coarse intents.
 
 ---
 

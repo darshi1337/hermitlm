@@ -1,4 +1,4 @@
-# Chapter 5 — The Transformer Block
+# Chapter 6 — The Transformer Block
 
 > *A block is one thinking unit. It listens (attention), thinks (feed-forward), and keeps a photocopy of the original note.*
 
@@ -18,7 +18,7 @@ The photocopy is the **residual connection**: `x = x + something`. It lets infor
 ```mermaid
 flowchart TD
     A["x in"] --> B["norm1: LayerNorm"]
-    B --> C["attention (chapter 4)"]
+    B --> C["attention (chapter 5)"]
     C --> D["x = x + attention(x)"]
     D --> E["norm2: LayerNorm"]
     E --> F["FFN: SwiGLU"]
@@ -303,7 +303,7 @@ For a full sequence of 512 tokens and 6 blocks:
 
 $$ \Large 768{,}000 \times 512 \times 6 = 2{,}359{,}296{,}000 \text{ multiply-adds} $$
 
-Counting the multiply-and-add as two floating-point operations gives 4,718,592,000 FLOPs, matching chapter 4's comparison.
+Counting the multiply-and-add as two floating-point operations gives 4,718,592,000 FLOPs, matching chapter 5's comparison.
 
 ### LayerNorm parameters
 
@@ -328,4 +328,4 @@ $$ \Large \text{all LayerNorms} = 7{,}680 + 640 = 8{,}320 $$
 
 ---
 
-**Next:** [Chapter 6 — The complete model](06_gpt_model.md)
+**Next:** [Chapter 7 — The complete model](07_gpt_model.md)

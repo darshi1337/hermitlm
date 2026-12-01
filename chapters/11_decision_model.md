@@ -1,4 +1,4 @@
-# Chapter 10 — The Decision Model
+# Chapter 11 — The Decision Model
 
 > *A tiny second brain reads one 320-number vector and answers: "what did they mean, and do I know it?"*
 
@@ -473,4 +473,4 @@ gets about 0.752. The full calculation appears in the math section.
 
 ---
 
-**Next:** [Chapter 11 — RLHF with PPO and DPO](11_rlhf.md)
+**Next:** [Chapter 12 — RLHF with PPO and DPO](12_rlhf.md)

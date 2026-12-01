@@ -1,4 +1,4 @@
-# Chapter 9 — Tools and Routing
+# Chapter 10 — Tools and Routing
 
 > *When the crab does not know a fact, it asks a helper. The router decides which helper, if any.*
 
@@ -146,7 +146,7 @@ Training data (`data/tool_train.jsonl`, 5,038 rows) is built by `scripts/build_t
 
 `data/tool_eval.jsonl` has 80 rows, exactly 20 per class.
 
-The head is a linear classifier on the frozen final hidden state (chapter 10). The shipped artifact stores:
+The head is a linear classifier on the frozen final hidden state (chapter 11). The shipped artifact stores:
 
 | Property | Value |
 |---|---|
@@ -325,4 +325,4 @@ High-precision checks go first so they handle most cases before the slower probe
 
 ---
 
-**Next:** [Chapter 10 — The decision model](10_decision_model.md)
+**Next:** [Chapter 11 — The decision model](11_decision_model.md)

@@ -1,4 +1,4 @@
-# Chapter 6 — The Complete Model
+# Chapter 7 — The Complete Model
 
 > *Six blocks, two embedding tables, one shared output head. Add them up and you get 8,450,566 numbers.*
 
@@ -12,7 +12,7 @@ Think of the model as a sandwich:
 2. **Filling**: six identical blocks of listen-and-think.
 3. **Top bread**: one final normalization, then a lookup that produces 3,766 scores.
 
-The score at position `t` is a guess for token `t+1`. The guess is a list of 3,766 numbers, not a word. Chapter 8 turns that list into a word.
+The score at position `t` is a guess for token `t+1`. The guess is a list of 3,766 numbers, not a word. Chapter 9 turns that list into a word.
 
 ```mermaid
 flowchart TD
@@ -65,7 +65,7 @@ Training reads the same file and overrides the vocabulary from the tokenizer. Th
 89:         self.apply(self._init_weights)
 ```
 
-Every block is the same class from chapter 5. `n_layers = 6` means six copies with separate weights.
+Every block is the same class from chapter 6. `n_layers = 6` means six copies with separate weights.
 
 ---
 
@@ -123,7 +123,7 @@ At position 9 (the last token, `\n` after `assistant`), the 3,766 logits are the
 
 ### A note about the internal loss
 
-Lines 128-134 compute cross-entropy with `ignore_index=pad_id`, but `hermitlm/training/train.py:204` calls `model(x)` **without targets**, so `targets` is `None` and this loss is never used during SFT. The real loss is the masked mean in `train.py:51-61` (chapter 7). The internal path still helps tests and quick experiments.
+Lines 128-134 compute cross-entropy with `ignore_index=pad_id`, but `hermitlm/training/train.py:204` calls `model(x)` **without targets**, so `targets` is `None` and this loss is never used during SFT. The real loss is the masked mean in `train.py:51-61` (chapter 8). The internal path still helps tests and quick experiments.
 
 ---
 
@@ -199,7 +199,7 @@ The FFN holds more than half the model. That is why `ffn_hidden = 800` is the la
 137:            return logits, loss, x
 ```
 
-Here `x` is the output of the final LayerNorm, shape `(B, T, 320)`. Taking `[:, -1, :]` gives one 320-vector for the whole prompt. Chapter 10 fits linear intent heads on exactly that vector.
+Here `x` is the output of the final LayerNorm, shape `(B, T, 320)`. Taking `[:, -1, :]` gives one 320-vector for the whole prompt. Chapter 11 fits linear intent heads on exactly that vector.
 
 The shipped probe has no `selection` key, so `layer = None` in `scripts/export_onnx.py:24-31` and the browser gets the **last layer** hidden state.
 
@@ -207,7 +207,7 @@ The shipped probe has no `selection` key, so `layer = None` in `scripts/export_o
 
 ## Generation method inside the model
 
-`model.py:170-206` implements `generate()`. It is a simple loop over `max_new_tokens`; each step runs `forward`, takes the last position's logits, optionally filters by temperature and top-k, samples one ID, and appends it. Chapter 8 walks through it.
+`model.py:170-206` implements `generate()`. It is a simple loop over `max_new_tokens`; each step runs `forward`, takes the last position's logits, optionally filters by temperature and top-k, samples one ID, and appends it. Chapter 9 walks through it.
 
 The method also restores the caller's training mode in a `finally` block (`model.py:203-204`), so calling `generate()` never leaves the model in eval mode.
 
@@ -283,4 +283,4 @@ This is why the browser takes only the last position's 3,766 logits for sampling
 
 ---
 
-**Next:** [Chapter 7 — Data and training](07_training.md)
+**Next:** [Chapter 8 — Data and training](08_training.md)

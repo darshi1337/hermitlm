@@ -20,9 +20,9 @@ Sometimes the crab does not know a fact. Then it raises a claw and asks a helper
 | Reading a conversation | **6 transformer blocks** over at most **512 tokens** |
 | Words it knows | A **byte-level BPE vocabulary of 3,766 tokens** |
 | Asking which words matter | **Attention** with 8 heads of 40 dimensions |
-| The tiny second brain | **Probe heads** on the frozen final hidden state |
+| The tiny second brain | **Probe heads** on a frozen block-6 hidden state |
 | The helpers | **FAQ, Wolfram math, and web search** |
-| Where it lives | Fully in your browser as a **9.2 MB ONNX file** |
+| Where it lives | Fully in your browser as a **9.9 MB ONNX file** |
 
 ```mermaid
 flowchart TD
@@ -68,8 +68,8 @@ This textbook follows the code as it exists in the repository today.
 | Tool router | [10](10_tools.md) | Tags, keywords, probes and escalation |
 | Decision model | [11](11_decision_model.md) | Linear heads, Platt targets, temperature, ECE |
 | PPO and DPO | [12](12_rlhf.md) | Persona reward, clipped objectives, preference pairs |
-| ONNX and quantization | [13](13_export_browser.md) | 36.3 MB → 9.2 MB and browser inference |
-| Evaluation | [14](14_evaluation.md) | Perplexity 1.933, reward, calibration metrics |
+| ONNX and quantization | [13](13_export_browser.md) | 38.2 MB → 9.9 MB and browser inference |
+| Evaluation | [14](14_evaluation.md) | Perplexity 1.931, reward, calibration metrics |
 
 ---
 
@@ -90,7 +90,7 @@ From `docs/02-architecture.md:1-37` and `checkpoints/config.json`:
 | Position | RoPE (rotary Q/K, no learned table) |
 | LM head | Weight-tied with the token embedding |
 | Dropout | 0.1 during SFT, 0.0 during PPO/DPO |
-| Web artifact | uint8 dynamic quantization, 9,215,272 bytes |
+| Web artifact | uint8 dynamic quantization, 9,882,076 bytes |
 
 ### Why the checkpoint has more parameters
 

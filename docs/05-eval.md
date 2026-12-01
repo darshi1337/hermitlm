@@ -16,7 +16,7 @@ Latest comparison (persona measured over 10 sampled generations, so ±0.05 noise
 
 | Checkpoint | Perplexity | Persona reward |
 | --- | --- | --- |
-| SFT (`best_model.pt`) | 1.933 | 0.405 |
+| SFT (`best_model.pt`) | 1.931 | 0.461 |
 | PPO (`ppo_final.pt`) | 1.992 | **0.648** |
 | DPO (`dpo_final.pt`, margin filter) | 1.930 | 0.449 |
 

@@ -202,10 +202,10 @@ Byte counts come from `stat` on the checked-in files.
 
 | Quantity | Calculation | Result |
 |---|---|---|
-| fp32 ONNX | 36,282,163 bytes ÷ 1e6 | 36.28 MB decimal |
-| uint8 ONNX | 9,215,272 bytes ÷ 1e6 | 9.22 MB decimal |
-| Size ratio | 36,282,163 ÷ 9,215,272 | 3.94× smaller |
-| Space saved | 1 − 9,215,272 ÷ 36,282,163 | 74.6% |
+| fp32 ONNX | 38,232,813 bytes ÷ 1e6 | 38.23 MB decimal |
+| uint8 ONNX | 9,882,076 bytes ÷ 1e6 | 9.88 MB decimal |
+| Size ratio | 38,232,813 ÷ 9,882,076 | 3.87× smaller |
+| Space saved | 1 − 9,882,076 ÷ 38,232,813 | 74.2% |
 | Checkpoint bytes per parameter | 33,174,517 ÷ 9,491,846 raw params | 3.50 bytes/param |
 | Training rows per batch | 95,000 ÷ 32 | 2,968.75 batches/epoch |
 

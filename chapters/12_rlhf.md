@@ -335,11 +335,11 @@ Logged losses in `logs/dpo_margin.log` move from about 0.69 to 0.60, with 3 or 4
 
 | Checkpoint | Perplexity | Persona reward |
 |---|---:|---:|
-| SFT (`best_model.pt`) | 1.933 | 0.405 |
+| SFT (`best_model.pt`) | 1.931 | 0.461 |
 | PPO (`ppo_final.pt`) | 1.992 | **0.648** |
 | DPO (`dpo_final.pt`) | 1.930 | 0.449 |
 
-`eval_out/report.json` for the currently shipped model says perplexity 1.929 and reward 0.378. `docs/05-eval.md:23-25` explains that PPO and DPO values come from an earlier run and have not been reproduced on the newer data. Treat those rows as a demonstration that the stages work, not as the current production numbers.
+`eval_out/sft/report.json` for the currently shipped model says perplexity 1.931 and reward 0.461. `docs/05-eval.md:23-25` explains that PPO and DPO values come from an earlier run and have not been reproduced on the newer data. Treat those rows as a demonstration that the stages work, not as the current production numbers.
 
 ---
 

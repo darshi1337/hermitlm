@@ -268,7 +268,7 @@ $$ \Large q = \text{clip}\left(\text{round}\left(\frac{r}{\text{scale}}\right)+\
 
 ### Chapter 14 — Evaluation
 
-$$ \Large \text{PPL} = 1.929 $$
+$$ \Large \text{PPL} = 1.931 $$
 
 $$ \Large \text{tool-trigger rate} = \frac{2}{3} $$
 
@@ -379,8 +379,8 @@ These are real. They are listed so you do not debug them twice.
 | Stale local web artifacts | Local ONNX has 2,831-token vocab; deploy CI regenerates it |
 | Three vocab eras | 2,833 default, 2,831 older PPO/DPO/final run, 3,766 current |
 | Two training runs | `best_model.pt` step 27,200; `final_model.pt` from an older 30k run |
-| Eval table vs reports | `docs/05-eval.md:19` reward 0.405 vs `eval_out/sft/report.json` 0.405 |
-| Probe template vs human | 0.9985 template accuracy vs 0.4545 on 126 hand-written rows |
+| Eval table vs reports | `docs/05-eval.md:19` reward 0.461 vs `eval_out/sft/report.json` 0.461 |
+| Probe template vs human | 0.9988 template accuracy vs 0.5303 on 126 hand-written rows |
 | `--epochs 30` in retrain scripts | Neither probe trainer defines that flag; remove it |
 | Tags parsed only in user text | Generated tool tags are not rescanned |
 | No top-p in Python | top-p exists only in `web/model.js` |

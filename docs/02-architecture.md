@@ -13,7 +13,7 @@
 | Position | RoPE (rotary Q/K, no learned table) |
 | LM head | Weight-tied with token embeddings |
 | Dropout | 0.1 (disabled during probe fitting) |
-| Web artifact | uint8 dynamic quantization (~9.8 MB vs 38.7 MB fp32) |
+| Web artifact | uint8 dynamic quantization (~9.9 MB vs 38.2 MB fp32) |
 
 Small causal transformer. Rotary positions, standard attention, LayerNorm, weight tying, and a compact SwiGLU feed-forward block.
 

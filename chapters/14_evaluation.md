@@ -50,9 +50,9 @@ flowchart TD
 
 $$ \Large \text{perplexity} = \exp\left(\frac{1}{N}\sum_{b=1}^{N}\text{CE}_b\right), \quad N \leq 50 $$
 
-Lower is better. `eval_out/report.json` records **1.929**. That implies an average per-token loss of:
+Lower is better. `eval_out/sft/report.json` records **1.931**. That implies an average per-token loss of:
 
-$$ \Large \text{log perplexity} = \ln(1.929) = 0.6570 $$
+$$ \Large \text{log perplexity} = \ln(1.931) = 0.6580 $$
 
 The shipped best checkpoint's stored eval loss is 0.6608 → `exp(0.6608) = 1.9364`. The small difference comes from different eval runs and batch counts.
 
@@ -72,7 +72,7 @@ The shipped best checkpoint's stored eval loss is 0.6608 → `exp(0.6608) = 1.93
 
 Ten held-out prompts, 48 tokens each, temperature 0.6, top-k 20. Chapter 12 defines `score_response`.
 
-Current `eval_out/report.json`: **0.378**.
+Current `eval_out/sft/report.json`: **0.461**.
 
 ### 3. Tool trigger rate
 
@@ -90,8 +90,8 @@ Result: **2/3**. The greeting is expected to stay in chat mode, so 2/3 is the go
 
 | Checkpoint | Perplexity | Persona reward | Tool triggers |
 |---|---:|---:|---:|
-| SFT current (`eval_out/report.json`) | 1.929 | 0.378 | 2/3 |
-| SFT in `docs/05-eval.md:19` | 1.933 | 0.405 | — |
+| SFT current (`eval_out/sft/report.json`) | 1.931 | 0.461 | 2/3 |
+| SFT in `docs/05-eval.md:19` | 1.931 | 0.461 | — |
 | PPO | 1.992 | 0.648 | 2/3 |
 | DPO v2 | 1.930 | 0.449 | 2/3 |
 | DPO final | 1.929 | 0.487 | 2/3 |
@@ -138,15 +138,15 @@ a confused threshold, and reports the disjoint test half.
 |---|---:|
 | Rows used for fitting | 1,000 (`n_cal`) |
 | Test rows | 4,000 |
-| Accuracy | 1.000 |
-| NLL | 0.000 |
-| ECE | 0.000 |
-| Macro F1 | 1.000 |
-| Confused threshold | 0.3 |
-| Confused precision / recall | 1.0 / 1.0 |
-| Confused support | 268 |
-| 21-way accuracy | 0.9982 |
-| 21-way macro F1 | 0.9971 |
+| Accuracy | 0.9988 |
+| NLL | 0.0055 |
+| ECE | 0.0007 |
+| Macro F1 | 0.9985 |
+| Confused threshold | 0.5 |
+| Confused precision / recall | 0.0521 / 1.0 |
+| Confused support | 207 |
+| 21-way accuracy | 0.9945 |
+| 21-way macro F1 | 0.9945 |
 
 All 4,000 test rows land in the `(0.90, 1.00]` confidence bin. These numbers come from template-generated data and flatter the model.
 
@@ -205,12 +205,12 @@ Results in the README:
 
 | Metric | Value |
 |---|---:|
-| 7-way accuracy | 0.4545 |
-| 7-way macro F1 | 0.4254 |
+| 7-way accuracy | 0.5303 |
+| 7-way macro F1 | 0.5030 |
 | 21-way accuracy | 0.3939 |
-| 21-way macro F1 | 0.3959 |
+| 21-way macro F1 | 0.3819 |
 
-With `n_cal = min(60, 126//2) = 60`, the test set has 66 rows. `0.4545 × 66 ≈ 30` and `0.3939 × 66 ≈ 26`, so the reported accuracies correspond to about 30/66 and 26/66 correct.
+With `n_cal = min(60, 126//2) = 60`, the test set has 66 rows. `0.5303 × 66 ≈ 35` and `0.3939 × 66 ≈ 26`, so the reported accuracies correspond to about 35/66 and 26/66 correct.
 
 ---
 
@@ -220,7 +220,7 @@ Perplexity is `exp(loss)`. It acts like the number of equally likely tokens the 
 
 A random model over 3,766 tokens starts near 3,766. Once it learns common tokens, the value falls fast. Around 20, text begins to look coherent. Around 10, it reads well. Below 5, quality is high.
 
-HermitLM reports 1.929. That number looks flattering because the data is narrow crab chat with repeated templates. Do not compare it with a general model on open text.
+HermitLM reports 1.931. That number looks flattering because the data is narrow crab chat with repeated templates. Do not compare it with a general model on open text.
 
 ## Metric formulas
 
@@ -323,7 +323,7 @@ This matches the report. Macro F1 punishes the five classes the zero-shot prompt
 
 1. README numbers and `eval_out/*.json` numbers come from different runs. Prefer the JSON files for exact values.
 2. PPO and DPO results predate the current corpus and were not rerun.
-3. The probe's near-perfect template scores do not transfer to human phrasing: 0.9985 → 0.4545 on 126 hand-written rows.
+3. The probe's near-perfect template scores do not transfer to human phrasing: 0.9988 → 0.5303 on 126 hand-written rows.
 4. `eval_out/human/` is not checked in, so the human-eval numbers exist only in the README.
 5. `eval_out/decision/report.json` uses an older script format with a `grid` key; current runs report `n = rows − n_cal`.
 6. The order-flip report is zero-shot only; the shipped router uses the supervised probe, which does not rotate.
@@ -335,7 +335,7 @@ This matches the report. Macro F1 punishes the five classes the zero-shot prompt
 
 `eval_out/report.json` gives a mean masked loss of about 0.657. What perplexity does that imply?
 
-Compute `exp(0.657) = 1.929`. The model behaves as if it picks among about 1.9 equally likely tokens at each position. That is a narrow-domain result, not a general-language score.
+Compute `exp(0.658) = 1.931`. The model behaves as if it picks among about 1.9 equally likely tokens at each position. That is a narrow-domain result, not a general-language score.
 
 ## Math and calculations
 

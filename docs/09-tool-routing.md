@@ -8,5 +8,5 @@ escalation using the calibrated `p_yes` from `head_yes` and the fitted `escalati
 the probe artifact (0.5140 in the shipped probe). Older probes without that head fall back to
 `p_confused`. Training now includes 50 extra natural web queries and 28 hard negatives (chat/FAQ
 messages containing web trigger words). Scores on the 80 hand-authored eval queries after the
-latest retrain: probe **0.7375** (math 0.80, web 0.65, faq 0.60, chat 0.85), up from 0.6125 —
-the web class went from 0.15 to 0.65.
+latest retrain: probe **0.7500** (math 0.85, web 0.60, faq 0.80, chat 0.75), up from 0.6125 —
+the web class went from 0.15 to 0.60.

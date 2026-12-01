@@ -196,7 +196,7 @@ The FFN holds more than half the model. That is why `ffn_hidden = 800` is the la
 
 Here `x` is the output of the final LayerNorm, shape `(B, T, 320)`. Taking `[:, -1, :]` gives one 320-vector for the whole prompt. Chapter 11 fits linear intent heads on exactly that vector.
 
-The shipped probe has no `selection` key, so `layer = None` in `scripts/export_onnx.py:24-31` and the browser gets the **last layer** hidden state.
+The shipped probe records `chosen_layer = 5`, so `scripts/export_onnx.py:24-31` sets `layer = 5` and the browser gets the hidden state after the sixth block (`model.py:281-282`).
 
 ---
 
@@ -214,7 +214,7 @@ Every `nn.Parameter` enters the checkpoint and updates by the optimizer. Embeddi
 
 A buffer is saved but not trained. HermitLM builds its causal mask inside `forward`, so the mask is neither saved nor trained. Plain attributes hold settings such as `max_seq_len`.
 
-The ONNX wrapper returns logits and the final hidden state. The browser uses logits for sampling and the hidden state for the probe head.
+The ONNX wrapper returns logits and the probe's hidden state (currently the output of block 6). The browser uses logits for sampling and that hidden state for the probe head.
 
 ## Math and calculations
 

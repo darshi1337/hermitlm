@@ -12,15 +12,15 @@ PyTorch is a big workshop full of tools. A browser is a small backpack. To fit t
 2. replace most 32-bit numbers with **8-bit numbers** (quantization)
 3. let the browser run the recipe with **onnxruntime-web** on WASM
 
-The result is 9,215,272 bytes instead of 36,282,163 bytes. The model still speaks crab.
+The result is 9,882,076 bytes instead of 38,232,813 bytes. The model still speaks crab.
 
 ```mermaid
 flowchart TD
     A["checkpoints/best_model.pt"] --> B["export_onnx.py"]
-    B --> C["web/model.onnx<br/>36.3 MB, fp32"]
+    B --> C["web/model.onnx<br/>38.2 MB, fp32"]
     B --> D["ChatWithHidden wrapper<br/>logits + last_hidden"]
     C --> E["quantize_onnx.py"]
-    E --> F["web/model.quant.onnx<br/>9.2 MB, uint8"]
+    E --> F["web/model.quant.onnx<br/>9.9 MB, uint8"]
     F --> G["onnxruntime-web session"]
     H["web/probe.json"] --> I["web/intent.js"]
     G --> J["generate tokens"]
@@ -82,8 +82,8 @@ Key choices:
 | Copy `tokenizer.json` | The browser needs the exact vocabulary |
 
 `_resolved_layer()` accepts `chosen_layer`, `layer` or the older `selection` dict. For the shipped
-probe it returns `-1`, so `layer = None` and the wrapper uses the **final** hidden state
-(`model.py:229-231`).
+probe it returns `5`, so `layer = 5` and the wrapper uses the hidden state after the sixth block
+(`model.py:281-282`).
 
 Exported graph (inspected from the file itself):
 
@@ -184,7 +184,7 @@ Not every array shrinks 4×. LayerNorm scales, biases and scale/zero-point param
 | `head_yes`, `temperature_yes` | calibrated out-of-scope head |
 | `head_score`, `temperature_score` | 5-way reply-quality head |
 | `score_levels`, `score_thresholds`, `score_labels` | level centres, bucket edges and label tokens (`0`–`4`) |
-| `chosen_layer`, `head_layer` | layer the heads were fitted on (`-1` = final hidden state) |
+| `chosen_layer`, `head_layer` | layer the heads were fitted on (`5` = sixth block, `-1` = final hidden state) |
 | `thresholds` | fit-time clarify/escalation/tool thresholds |
 | `refit` | per-head solver, alpha, temperature plus fold count and seed |
 | `priors` | label-free coarse/confused/fine/yes/score priors fitted by `scripts/fit_probe_prior.py` and `scripts/train_yes_score_heads.py` |

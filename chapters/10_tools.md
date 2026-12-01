@@ -146,17 +146,17 @@ Training data (`data/tool_train.jsonl`, 5,038 rows) is built by `scripts/build_t
 
 `data/tool_eval.jsonl` has 80 rows, exactly 20 per class.
 
-The head is a linear classifier on the frozen final hidden state (chapter 11). The shipped artifact stores:
+The head is a linear classifier on a frozen hidden state (chapter 11). The shipped artifact stores:
 
 | Property | Value |
 |---|---|
 | `head.weight` | shape `(4, 320)` |
 | `head.bias` | shape `(4,)` |
-| `temperature` | 0.6785627417882039 |
-| `eval_accuracy` | 0.7375 |
+| `temperature` | 0.14580217106424048 |
+| `eval_accuracy` | 0.7500 |
 | `classes` | `["math", "web", "faq", "chat"]` |
 
-Per-class accuracy on the 80-row eval set: math 0.80 (16/20), web 0.65 (13/20), faq 0.60 (12/20), chat 0.85 (17/20). Total `58/80 = 0.725`.
+Per-class accuracy on the 80-row eval set: math 0.85 (17/20), web 0.60 (12/20), faq 0.80 (16/20), chat 0.75 (15/20). Total `60/80 = 0.750`.
 
 ---
 

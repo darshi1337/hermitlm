@@ -3,7 +3,7 @@
 The chat UI in `web/` runs the model entirely client-side. `scripts/export_onnx.py` exports
 `checkpoints/best_model.pt` to ONNX. `scripts/quantize_onnx.py` produces the uint8 `model.quant.onnx`.
 The page tries the quantized model first. Deploy drops the full fp32 `model.onnx` from the
-Pages artifact (deploy.yml), so only the ~9.8 MB quantized artifact ships. The fp32 fallback
+Pages artifact (deploy.yml), so only the ~9.9 MB quantized artifact ships. The fp32 fallback
 still works when `web/` is served locally or self-hosted with `model.onnx` present.
 
 The page uses onnxruntime-web plus a from-scratch byte-level BPE tokenizer. `export_onnx.py`

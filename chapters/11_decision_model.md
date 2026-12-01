@@ -89,7 +89,7 @@ The model is frozen. `forward_with_hidden_layers` (`model.py:155-168`) returns a
 
 We first asked the model to choose a label by constrained decoding. It scored 21.4% accuracy on `data/eval.jsonl`. The prompt format did not match its chat training data.
 
-A probe avoids that mismatch. It takes the frozen final hidden state from a real chat prompt and fits a small linear head. The language model does not change. Only the head learns.
+A probe avoids that mismatch. It takes a frozen hidden state from a real chat prompt (layer 5, the sixth block, in the shipped artifact) and fits a small linear head. The language model does not change. Only the head learns.
 
 One seven-way head covers 21 persona types. A binary head flags out-of-scope messages. A fine 21-way head names the exact type.
 
@@ -125,7 +125,7 @@ From `checkpoints/decision_probe.pt` and `web/probe.json`:
 | 7-way coarse | `(7, 320)` | `(7,)` | 0.0718111636907984 |
 | 2-way confused | `(2, 320)` | `(2,)` | 0.11626874361669412 |
 | 21-way fine | `(21, 320)` | `(21,)` | 60.091693329680815 |
-| Tool 4-way | `(4, 320)` | `(4,)` | 0.6785627417882039 |
+| Tool 4-way | `(4, 320)` | `(4,)` | 0.14580217106424048 |
 
 ### Prediction
 
@@ -352,18 +352,18 @@ $$ \Large \text{ECE} = \frac{|0.8-1| + |0.6-0|}{2} = \frac{0.2+0.6}{2} = 0.4 $$
 | Setting | 7-way accuracy | Notes |
 |---|---:|---|
 | Zero-shot constrained decoding | 0.214 | `eval_out/decision/report.json`, n=1000 |
-| Frozen-head probe, template eval | 1.000 | `eval_out/decision_probe/report.json`, n=4000 |
-| Frozen-head probe, hand-written eval | 0.4545 | README, 126 rows, with L0 prior at λ=0.5 |
+| Frozen-head probe, template eval | 0.9988 | `eval_out/decision_probe/report.json`, n=4000 |
+| Frozen-head probe, hand-written eval | 0.5303 | README, 126 rows, with L0 prior at λ=0.5 |
 | 21-way on hand-written eval | 0.3939 | README |
 
 The huge gap between template and human scores is the honest generalization gap. The README calls the template numbers flattering and says the next fix is better data, not a bigger head.
 
 Other shipped template numbers:
 
-- NLL `0.0015`, ECE `0.0012` (`docs/07-decision-model.md:21`)
-- confused detector precision 1.0, recall 1.0
-- 21-way accuracy 0.9982, macro F1 0.9971 (`eval_out/decision_probe/report.json`)
-- tool probe accuracy 0.7375 on 80 hand-written queries
+- NLL `0.0055`, ECE `0.0007` (`docs/07-decision-model.md:21`)
+- confused detector precision 0.0521, recall 1.0
+- 21-way accuracy 0.9945, macro F1 0.9945 (`eval_out/decision_probe/report.json`)
+- tool probe accuracy 0.7500 on 80 hand-written queries
 
 ---
 

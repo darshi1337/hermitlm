@@ -1,6 +1,6 @@
 # Features
 - Runs fully client-side in the browser (ONNX + onnxruntime-web, no backend server)
-- Quantized web model (`model.quant.onnx`, ~9.8 MB vs ~38.7 MB fp32) with automatic fp32 fallback when `model.onnx` is present
+- Quantized web model (`model.quant.onnx`, ~9.9 MB vs ~38.2 MB fp32) with automatic fp32 fallback when `model.onnx` is present
 - Tool-calling router: FAQ, Wolfram math, and web search, via `<tool>name(query)</tool>` tags plus keyword fallback
 - Probe decision model: single-pass intent classification into 7 coarse intents, plus a calibrated `p_yes` out-of-scope score. High `p_yes` escalates to web search. The browser UI shows an intent chip on each reply.
 - Fine-grained 21-way intent head and tool-routing probe (math/web/faq/chat) on the same frozen features.

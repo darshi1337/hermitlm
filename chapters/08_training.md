@@ -160,7 +160,7 @@ Perplexity is `exp(loss)`. The shipped best checkpoint has eval loss `0.6608` (`
 
 $$ \Large \text{perplexity} = \exp(0.6608) = 1.9364 $$
 
-`eval_out/report.json` records a perplexity proxy of 1.929, computed as `exp(mean loss)` over at most 50 batches (`scripts/eval.py:38-46`).
+`eval_out/sft/report.json` records a perplexity proxy of 1.931, computed as `exp(mean loss)` over at most 50 batches (`scripts/eval.py:38-46`).
 
 ---
 

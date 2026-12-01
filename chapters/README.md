@@ -44,7 +44,7 @@ For shorter topic summaries, see the split [README index](../README.md) and the 
 
 ## The one-paragraph version
 
-A user message becomes token IDs (chapter 2). Each ID becomes a 320-number vector (chapter 3); RoPE rotates queries and keys by seat index inside attention (chapter 4). Six blocks of attention and SwiGLU mix those vectors (chapters 5–6). The last position produces 3,766 logits, and sampling picks one token at a time (chapter 9). In parallel, the final hidden state feeds tiny linear heads that classify intent and route tools (chapters 10–11). The whole 8.29M-parameter model is exported to ONNX, quantized from 36.3 MB to 9.2 MB, and runs in the browser (chapter 13).
+A user message becomes token IDs (chapter 2). Each ID becomes a 320-number vector (chapter 3); RoPE rotates queries and keys by seat index inside attention (chapter 4). Six blocks of attention and SwiGLU mix those vectors (chapters 5–6). The last position produces 3,766 logits, and sampling picks one token at a time (chapter 9). In parallel, a frozen block-6 hidden state feeds tiny linear heads that classify intent and route tools (chapters 10–11). The whole 8.29M-parameter model is exported to ONNX, quantized from 38.2 MB to 9.9 MB, and runs in the browser (chapter 13).
 
 ---
 
@@ -61,7 +61,7 @@ A user message becomes token IDs (chapter 2). Each ID becomes a 320-number vecto
 | Maximum sequence | 512 tokens | `checkpoints/config.json:4` |
 | Training rows | 95,000 train / 5,000 eval | `data/train.jsonl`, `data/eval.jsonl` |
 | Best checkpoint | step 27,200, eval loss 0.6608 | `checkpoints/best_model.pt` |
-| Web artifact | 9.2 MB quantized / 36.3 MB fp32 | `web/model.quant.onnx`, `web/model.onnx` |
+| Web artifact | 9.9 MB quantized / 38.2 MB fp32 | `web/model.quant.onnx`, `web/model.onnx` |
 
 ---
 

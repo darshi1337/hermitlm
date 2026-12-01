@@ -12,6 +12,27 @@ from hermitlm.config import HermitConfig, TrainConfig
 from hermitlm.training.dataset import get_dataloader
 from hermitlm.training.model import HermitLM
 
+STATUS_PATH = os.getenv("HERMIT_TRAIN_STATUS", os.path.join("eval_out", "train_status.json"))
+
+
+def _iso_now():
+    return time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime())
+
+
+def write_train_status(**fields):
+    """Atomically write a machine-readable progress snapshot for monitors."""
+    parent = os.path.dirname(STATUS_PATH)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+
+    payload = {"updated_at": time.time(), "updated_iso": _iso_now()}
+    payload.update(fields)
+
+    tmp_path = STATUS_PATH + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f)
+    os.replace(tmp_path, STATUS_PATH)
+
 
 def accelerator_available(kind):
     """Return True if the requested accelerator backend is usable."""
@@ -130,6 +151,19 @@ def train():
     model = HermitLM(mc).to(device)
     print(model.param_summary())
 
+    started_at = time.time()
+    write_train_status(
+        stage="sft",
+        status="running",
+        step=0,
+        max_steps=tc.max_steps,
+        progress=0.0,
+        device=str(device),
+        params=model.param_count(),
+        started_at=started_at,
+        started_iso=_iso_now(),
+    )
+
     train_loader, train_dataset = get_dataloader(
         os.path.join(tc.data_dir, "train.jsonl"),
         tokenizer_path,
@@ -167,6 +201,7 @@ def train():
     step, best_eval = 0, float("inf")
     losses = []
     t0 = time.time()
+    last_eval = None
 
     def beta_range() -> str:
         values = [float(block.ffn.beta.detach().to("cpu")) for block in model.blocks]
@@ -221,10 +256,30 @@ def train():
                 avg = sum(losses[-100:]) / len(losses[-100:])
                 elapsed = time.time() - t0
                 print(f"{step:6d} | {lr:10.6f} | {avg:10.4f} | {'--':>10} | {beta_range():>13} | {elapsed:7.1f}s")
+                eta = (elapsed / max(1, step)) * (tc.max_steps - step)
+                write_train_status(
+                    stage="sft",
+                    status="running",
+                    step=step,
+                    max_steps=tc.max_steps,
+                    progress=step / tc.max_steps,
+                    lr=lr,
+                    train_loss=avg,
+                    eval_loss=last_eval,
+                    best_eval=best_eval if math.isfinite(best_eval) else None,
+                    beta_range=beta_range(),
+                    elapsed_sec=elapsed,
+                    eta_sec=eta,
+                    device=str(device),
+                    params=model.param_count(),
+                    started_at=started_at,
+                    started_iso=time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(started_at)),
+                )
 
             # ── Eval ──
             if step > 0 and step % tc.eval_interval == 0:
                 el = evaluate(model, eval_loader, device)
+                last_eval = el
                 avg_train = sum(losses[-tc.eval_interval:]) / min(len(losses), tc.eval_interval)
                 elapsed = time.time() - t0
 
@@ -239,6 +294,26 @@ def train():
                         "eval_loss": el,
                     }, os.path.join(tc.output_dir, "best_model.pt"))
                     print(f"  -> Best model (eval={el:.4f})")
+
+                write_train_status(
+                    stage="sft",
+                    status="running",
+                    step=step,
+                    max_steps=tc.max_steps,
+                    progress=step / tc.max_steps,
+                    lr=lr,
+                    train_loss=avg_train,
+                    eval_loss=el,
+                    best_eval=best_eval if math.isfinite(best_eval) else None,
+                    last_eval_step=step,
+                    beta_range=beta_range(),
+                    elapsed_sec=elapsed,
+                    eta_sec=(elapsed / max(1, step)) * (tc.max_steps - step),
+                    device=str(device),
+                    params=model.param_count(),
+                    started_at=started_at,
+                    started_iso=time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(started_at)),
+                )
 
             # ── Save ──
             if step > 0 and step % tc.save_interval == 0:
@@ -259,9 +334,32 @@ def train():
     }, os.path.join(tc.output_dir, "final_model.pt"))
 
     elapsed = time.time() - t0
+    final_betas = [float(b.detach().to("cpu")) for b in (blk.ffn.beta for blk in model.blocks)]
     print(f"\nDone! {elapsed:.0f}s, best eval: {best_eval:.4f}")
-    print(f"Swish beta per block: {[float(b.detach().to('cpu')) for b in (blk.ffn.beta for blk in model.blocks)]}")
+    print(f"Swish beta per block: {final_betas}")
+
+    write_train_status(
+        stage="sft",
+        status="complete",
+        step=step,
+        max_steps=tc.max_steps,
+        progress=1.0,
+        eval_loss=last_eval,
+        best_eval=best_eval if math.isfinite(best_eval) else None,
+        beta_range=beta_range(),
+        final_betas=final_betas,
+        elapsed_sec=elapsed,
+        eta_sec=0.0,
+        device=str(device),
+        params=model.param_count(),
+        started_at=started_at,
+        started_iso=time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(started_at)),
+    )
 
 
 if __name__ == "__main__":
-    train()
+    try:
+        train()
+    except Exception as exc:
+        write_train_status(stage="sft", status="failed", error=repr(exc))
+        raise

@@ -90,10 +90,19 @@ function Invoke-Step([string]$name, [scriptblock]$body) {
     Write-PipelineStatus $name "running"
     Log "== RUN $name =="
 
-    & $body 2>&1 | ForEach-Object {
-        $line = $_.ToString()
-        Write-LogLine $line
-        Write-Host $line
+    # Native tools print warnings to stderr. Under ErrorActionPreference=Stop
+    # PowerShell turns those into terminating errors when 2>&1 is used, so
+    # relax the preference for the child and rely on explicit exit codes.
+    $oldPreference = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        & $body 2>&1 | ForEach-Object {
+            $line = $_.ToString()
+            Write-LogLine $line
+            Write-Host $line
+        }
+    } finally {
+        $ErrorActionPreference = $oldPreference
     }
 
     $code = $LASTEXITCODE

@@ -6,6 +6,50 @@ import torch.nn.functional as F
 from torch import nn
 
 
+def rotate_half(x):
+    """Rotate the two halves of the last dimension, GPT-NeoX style."""
+    first, second = x.chunk(2, dim=-1)
+    return torch.cat((-second, first), dim=-1)
+
+
+class RotaryEmbedding(nn.Module):
+    """Rotary position embedding (RoPE) for queries and keys.
+
+    Each adjacent pair of head dimensions is treated as a 2D vector and
+    rotated by an angle proportional to the token position. The dot product
+    of a rotated query and key then depends only on their distance.
+    """
+
+    def __init__(self, head_dim: int, max_seq_len: int, base: float = 10000.0):
+        super().__init__()
+        if head_dim % 2 != 0:
+            raise ValueError(f"RoPE needs an even head_dim, got {head_dim}")
+
+        self.head_dim = head_dim
+        self.max_seq_len = max_seq_len
+
+        inv_freq = 1.0 / (
+            base ** (torch.arange(0, head_dim, 2, dtype=torch.float32) / head_dim)
+        )
+        self.register_buffer("inv_freq", inv_freq, persistent=False)
+
+        positions = torch.arange(max_seq_len, dtype=torch.float32)
+        freqs = torch.outer(positions, inv_freq)
+        emb = torch.cat((freqs, freqs), dim=-1)
+        self.register_buffer("cos_cached", emb.cos(), persistent=False)
+        self.register_buffer("sin_cached", emb.sin(), persistent=False)
+
+    def forward(self, q, k):
+        """Apply RoPE to q and k of shape (batch, heads, seq_len, head_dim)."""
+        seq_len = q.size(-2)
+        cos = self.cos_cached[:seq_len].to(dtype=q.dtype)
+        sin = self.sin_cached[:seq_len].to(dtype=q.dtype)
+
+        q_rot = (q * cos) + (rotate_half(q) * sin)
+        k_rot = (k * cos) + (rotate_half(k) * sin)
+        return q_rot, k_rot
+
+
 class Attention(nn.Module):
     def __init__(self, config):
         super().__init__()
@@ -15,6 +59,7 @@ class Attention(nn.Module):
         self.qkv = nn.Linear(config.d_model, 3 * config.d_model)
         self.out = nn.Linear(config.d_model, config.d_model)
         self.dropout = nn.Dropout(config.dropout)
+        self.rotary = RotaryEmbedding(self.head_dim, config.max_seq_len)
 
     def forward(self, x, mask=None):
         B, T, C = x.shape
@@ -23,6 +68,9 @@ class Attention(nn.Module):
         qkv = qkv.permute(2, 0, 3, 1, 4)
 
         q, k, v = qkv[0], qkv[1], qkv[2]
+
+        # Position enters here: rotate queries and keys by their seat index.
+        q, k = self.rotary(q, k)
 
         attn = (q @ k.transpose(-2, -1)) / math.sqrt(self.head_dim)
 
@@ -77,7 +125,6 @@ class HermitLM(nn.Module):
         self.config = config
 
         self.tok_emb = nn.Embedding(config.vocab_size, config.d_model)
-        self.pos_emb = nn.Embedding(config.max_seq_len, config.d_model)
 
         self.drop = nn.Dropout(config.dropout)
 
@@ -116,9 +163,7 @@ class HermitLM(nn.Module):
     def forward(self, idx, targets=None, return_hidden=False):
         _B, T = idx.shape
 
-        pos = torch.arange(0, T, device=idx.device)
-
-        x = self.tok_emb(idx) + self.pos_emb(pos)
+        x = self.tok_emb(idx)
         x = self.drop(x)
 
         # causal mask
@@ -147,8 +192,7 @@ class HermitLM(nn.Module):
     def forward_hidden_layers(self, idx):
         """Return per-block hidden states at every position, shape (B, T, L, d)."""
         T = idx.size(1)
-        pos = torch.arange(0, T, device=idx.device)
-        x = self.tok_emb(idx) + self.pos_emb(pos)
+        x = self.tok_emb(idx)
         x = self.drop(x)
         mask = torch.tril(torch.ones(T, T, device=idx.device)).bool()
         mask = mask.unsqueeze(0).unsqueeze(0)
@@ -161,8 +205,7 @@ class HermitLM(nn.Module):
     def forward_with_hidden_layers(self, idx):
         """Return (logits, per-block hidden states) in a single pass."""
         T = idx.size(1)
-        pos = torch.arange(0, T, device=idx.device)
-        x = self.tok_emb(idx) + self.pos_emb(pos)
+        x = self.tok_emb(idx)
         x = self.drop(x)
         mask = torch.tril(torch.ones(T, T, device=idx.device)).bool()
         mask = mask.unsqueeze(0).unsqueeze(0)

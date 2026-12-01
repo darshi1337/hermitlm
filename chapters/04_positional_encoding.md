@@ -70,6 +70,51 @@ $$ \Large \text{score}_{ij} = \frac{Q_i \cdot K_j}{\sqrt{40}} $$
 
 RoPE steps in **just before this dot product**. It replaces `Q` and `K` with rotated versions; `V` is left alone.
 
+### What the projection actually computes
+
+A linear layer is a learned table of numbers. Written separately, the three projections are:
+
+$$ \Large Q = x W_q^{\top} + b_q $$
+
+$$ \Large K = x W_k^{\top} + b_k $$
+
+$$ \Large V = x W_v^{\top} + b_v $$
+
+Each row of `W_q` is one pattern a token can "ask about". Multiplying the token vector `x` by that row produces a single number: how strongly this token matches that pattern. The 320 numbers in `Q` are 320 such matches. After the head split, each head owns 40 of them.
+
+`W_k` is a **different** learned table. That matters: "what I am looking for" and "what I have to offer" are different questions, so queries and keys need separate projections.
+
+In code the three tables are stacked into one `W_qkv` of shape `320 × 960`, so a single matrix multiply produces all three results. They are then cut apart and reshaped:
+
+| Step | Shape | Meaning |
+|---|---|---|
+| `x` | `(B, T, 320)` | hidden vector for every token |
+| `x @ W_qkv.T` | `(B, T, 960)` | three 320-wide results concatenated |
+| reshape | `(B, T, 3, 8, 40)` | split into Q/K/V and 8 heads of 40 |
+| permute | `(3, B, 8, T, 40)` | head-first layout for attention |
+
+The weights are not handwritten. They start small and random, then gradient descent shapes them into useful pattern detectors during training.
+
+#### A four-dimensional example
+
+Shrink the model to `d_model = 4`, `H = 2`, `d_head = 2`. Take one token:
+
+$$ \Large x = [1, 0, 2, -1] $$
+
+Let the query rows be `[1,0,0,0]`, `[0,1,0,0]`, `[0,0,1,0]`, `[0,0,0,1]` and the key rows be `[0,1,0,0]`, `[1,0,0,0]`, `[0,0,0,1]`, `[0,0,1,0]`.
+
+$$ \Large Q = [1, 0, 2, -1] $$
+
+$$ \Large K = [0, 1, -1, 2] $$
+
+Split into two heads:
+
+$$ \Large \text{head}_0: q = [1, 0], k = [0, 1] $$
+
+$$ \Large \text{head}_1: q = [2, -1], k = [-1, 2] $$
+
+The raw scores are `0` and `−4`; divided by `√2` they become `0` and `−2.83`. The second head sees a strong mismatch for this pair. With real trained weights and 40 dimensions per head, those scores become meaningful match signals.
+
 ## The core idea of RoPE
 
 **RoPE** stands for **Rotary Position Embedding**.

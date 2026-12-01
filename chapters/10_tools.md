@@ -283,15 +283,15 @@ The browser has its own local math fallback (`web/math.js:204-229`) that handles
 
 ### Tool probe accuracy on the eval set
 
-$$ \Large \text{math accuracy} = \frac{16}{20} = 0.80 $$
+$$ \Large \text{math accuracy} = \frac{17}{20} = 0.85 $$
 
-$$ \Large \text{web accuracy} = \frac{13}{20} = 0.65 $$
+$$ \Large \text{web accuracy} = \frac{12}{20} = 0.60 $$
 
-$$ \Large \text{faq accuracy} = \frac{12}{20} = 0.60 $$
+$$ \Large \text{faq accuracy} = \frac{16}{20} = 0.80 $$
 
-$$ \Large \text{chat accuracy} = \frac{17}{20} = 0.85 $$
+$$ \Large \text{chat accuracy} = \frac{15}{20} = 0.75 $$
 
-$$ \Large \text{overall accuracy} = \frac{16+13+12+17}{80} = \frac{58}{80} = 0.725 $$
+$$ \Large \text{overall accuracy} = \frac{17+12+16+15}{80} = \frac{60}{80} = 0.750 $$
 
 ### Probe artifact size
 

@@ -1,6 +1,6 @@
 # HermitLM introduction
 
-A ~8M parameter LLM that talks like a tiny crab in an aquatic world, chattable entirely in your browser.
+A ~8.29M parameter causal transformer with RoPE that talks like a tiny crab in an aquatic world, chattable entirely in your browser.
 
 ```text
 You> hello crab

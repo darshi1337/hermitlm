@@ -349,7 +349,7 @@ $$ \Large \text{surprise} = 0.6608 \text{ nats} \approx 0.953 \text{ bits} $$
 
 ### Tool probe accuracy from per-class counts
 
-$$ \Large \text{tool accuracy} = \frac{0.80(20)+0.65(20)+0.60(20)+0.85(20)}{80} = \frac{58}{80} = 0.725 $$
+$$ \Large \text{tool accuracy} = \frac{0.85(20)+0.60(20)+0.80(20)+0.75(20)}{80} = \frac{60}{80} = 0.750 $$
 
 ### Human eval test size
 

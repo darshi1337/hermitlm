@@ -24,5 +24,7 @@ python scripts/push_hf_dataset.py --repo darshi1337/hermitlm-100k-generic --dry-
 python scripts/push_hf_dataset.py --repo darshi1337/hermitlm-100k-generic
 ```
 
-Status on 2026-11-19: model and dataset repos are synced with the current 104k balanced corpus
-and hash-pinned probes.
+Status on 2026-12-01: the RoPE retrain is synced to both repos. The model repo carries the
+8,286,726-parameter checkpoint, hash-pinned probes (schema 3), both ONNX exports, and a model card
+that describes rotary positions and the new eval numbers. The dataset repo still carries the
+104k balanced corpus.

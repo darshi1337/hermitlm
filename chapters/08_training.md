@@ -2,6 +2,8 @@
 
 > *Training is 32,000 rounds of: guess the next word, measure the mistake, nudge every number a little.*
 
+The configured schedule is 32,000 steps. The shipped RoPE checkpoint was saved at step 27,200, where eval had plateaued; the remaining schedule is a ceiling, not a claim about the shipped run.
+
 ---
 
 ## The 5-year-old analogy

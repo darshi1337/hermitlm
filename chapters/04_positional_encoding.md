@@ -194,7 +194,7 @@ Rotation is not chosen because it looks elegant. It gives four concrete benefits
 
 **1. It preserves meaning strength.** Rotation is an orthogonal transform, so it never changes a vector's length:
 
-$$ \Large \left\| R_m q \right\| = \left\| q \right\| $$
+$$ \Large \lVert R_m q \rVert = \lVert q \rVert $$
 
 The query keeps its semantic magnitude; only its direction carries position. Adding a position vector would change both direction and length, mixing position into how strongly a token sticks out.
 

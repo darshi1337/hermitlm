@@ -192,17 +192,17 @@ The attention score depends only on `n - m`, the **distance between the tokens**
 
 Rotation is not chosen because it looks elegant. It gives four concrete benefits.
 
-**It preserves meaning strength.** Rotation is an orthogonal transform, so it never changes a vector's length:
+**1. It preserves meaning strength.** Rotation is an orthogonal transform, so it never changes a vector's length:
 
 $$ \Large \left\| R_m q \right\| = \left\| q \right\| $$
 
 The query keeps its semantic magnitude; only its direction carries position. Adding a position vector would change both direction and length, mixing position into how strongly a token sticks out.
 
-**It matches what attention consumes.** Attention is built from dot products. Because both `Q` and `K` are rotated, their inner product automatically contains the relative offset, as derived above. No extra position bias has to be learned.
+**2. It matches what attention consumes.** Attention is built from dot products. Because both `Q` and `K` are rotated, their inner product automatically contains the relative offset, as derived above. No extra position bias has to be learned.
 
-**Many frequencies give a rich code.** Fast pairs separate nearby tokens; slow pairs separate distant tokens. Together, 20 pairs form a smooth position fingerprint instead of one coarse integer ID.
+**3. Many frequencies give a rich code.** Fast pairs separate nearby tokens; slow pairs separate distant tokens. Together, 20 pairs form a smooth position fingerprint instead of one coarse integer ID.
 
-**No learned position table is needed.** RoPE uses sine and cosine, so the 512 × 320 position embedding table disappears.
+**4. No learned position table is needed.** RoPE uses sine and cosine, so the 512 × 320 position embedding table disappears.
 
 Think of each query and key as a clock hand. Rotating the hands by position-dependent amounts does not change their lengths. The angle between two hands encodes how far apart the positions are, and the dot product reads that angle.
 

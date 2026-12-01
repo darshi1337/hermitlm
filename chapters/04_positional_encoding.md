@@ -192,11 +192,7 @@ The attention score depends only on `n - m`, the **distance between the tokens**
 
 Rotation is not chosen because it looks elegant. It gives four concrete benefits.
 
-1. **It preserves meaning strength.** Rotation is an orthogonal transform, so it never changes a vector's length:
-
-   $$ \Large \left\| R_m q \right\| = \left\| q \right\| $$
-
-   The query keeps its semantic magnitude; only its direction carries position. Adding a position vector would change both direction and length, mixing position into how strongly a token sticks out.
+1. **It preserves meaning strength.** Rotation is an orthogonal transform, so it never changes a vector's length: $ \Large \left\| R_m q \right\| = \left\| q \right\| $. The query keeps its semantic magnitude; only its direction carries position. Adding a position vector would change both direction and length, mixing position into how strongly a token sticks out.
 
 2. **It matches what attention consumes.** Attention is built from dot products. Because both `Q` and `K` are rotated, their inner product automatically contains the relative offset, as derived above. No extra position bias has to be learned.
 

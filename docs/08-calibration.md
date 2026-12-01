@@ -4,7 +4,7 @@ The decision stack includes label-free and supervised calibration pieces. The st
 work item is tracked in [docs/calibration-improvements.md](calibration-improvements.md):
 
 - `hermitlm/tools/prior.py`: batch prior correction (`L0`). A prior fitted from an unlabelled
-  pool is applied as $ \Large \log p - \lambda \log \pi $. `scripts/fit_probe_prior.py` fits it into the
+  pool is applied as $\log p - \lambda \log \pi$. `scripts/fit_probe_prior.py` fits it into the
   probe artifact; `export_probe.py` copies it to `web/probe.json`, so the API and browser apply
   the same correction. `classify_intent()` reports `level` (`raw` or `L0`) plus `rotations`.
 - `hermitlm/tools/heads.py` + `scripts/train_probe.py`: `L2` head selection over hidden layers,
@@ -16,7 +16,7 @@ work item is tracked in [docs/calibration-improvements.md](calibration-improveme
   order-flip rate for `raw` vs `L0` in the `order_flip` section.
 - `scripts/train_yes_score_heads.py`: fits two more heads into the same pinned probe artifact.
   `head_yes` gives a calibrated `p_yes` for out-of-scope escalation; `head_score` predicts a
-  context-aware reply-quality level whose expected value is $ \Large \sum_k k\,p_k $. Both are exported
+  context-aware reply-quality level whose expected value is $\sum_k k\,p_k$. Both are exported
   to `web/probe.json` and applied identically in the API and browser.
 - `hermitlm/tools/calibration.py` + `scripts/fit_decision_thresholds.py`: split-conformal
   cutoffs for the clarify and escalation gates, fitted on held-out rows at a target error rate

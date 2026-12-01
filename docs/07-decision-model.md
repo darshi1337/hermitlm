@@ -62,5 +62,4 @@ Latest result: **7-way accuracy 0.4545** (macro F1 0.4254) and **21-way accuracy
 treat this as a lower bound. The gap from 0.9985 on templates is the real generalization gap, and
 it is the next thing to fix — not a bigger head.
 
-Training batches right-pad to match `dataset.collate_fn`. Learned positions stay in distribution
-only that way. Left padding silently shifts positions and once cost 30 points of accuracy here.
+Training batches right-pad to match `dataset.collate_fn`. RoPE encodes position by seat index, and left padding shifts every real token's rotation angle; it once cost 30 points of accuracy here.

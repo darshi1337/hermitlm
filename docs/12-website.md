@@ -21,7 +21,7 @@ synthesis. `Enter` sends and `Esc` stops generation.
 
 Every reply also shows a probe decision-model intent chip (`web/intent.js` + `web/probe.json`).
 Classification costs a single forward pass over the prompt. The probe ships a label-free `L0`
-batch prior at $ \Large \lambda = 0.5 $, applied identically in the API and browser; the classifier reports
+batch prior at $\lambda = 0.5$, applied identically in the API and browser; the classifier reports
 `level: "L0"` when it is active. A high `p_yes` from the calibrated yes/no head links to a web
 search.
 The chip shows coarse and fine intent with confidence. Low confidence asks a clarifying question

@@ -60,7 +60,7 @@ A user message becomes token IDs (chapter 2). Each ID becomes a 320-number vecto
 | Vocabulary | 3,766 tokens | `data/tokenizer.json` |
 | Maximum sequence | 512 tokens | `checkpoints/config.json:4` |
 | Training rows | 95,000 train / 5,000 eval | `data/train.jsonl`, `data/eval.jsonl` |
-| Best checkpoint | step 27,200, eval loss 0.6601 | `checkpoints/best_model.pt` |
+| Best checkpoint | step 27,200, eval loss 0.6608 | `checkpoints/best_model.pt` |
 | Web artifact | 9.2 MB quantized / 36.3 MB fp32 | `web/model.quant.onnx`, `web/model.onnx` |
 
 ---

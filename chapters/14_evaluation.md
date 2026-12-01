@@ -54,7 +54,7 @@ Lower is better. `eval_out/report.json` records **1.929**. That implies an avera
 
 $$ \Large \text{log perplexity} = \ln(1.929) = 0.6570 $$
 
-The shipped best checkpoint's stored eval loss is 0.6601 → `exp(0.6601) = 1.9350`. The small difference comes from different eval runs and batch counts.
+The shipped best checkpoint's stored eval loss is 0.6608 → `exp(0.6608) = 1.9364`. The small difference comes from different eval runs and batch counts.
 
 ### 2. Persona reward on generations
 
@@ -341,11 +341,11 @@ Compute `exp(0.657) = 1.929`. The model behaves as if it picks among about 1.9 e
 
 ### From loss to perplexity
 
-$$ \Large \text{loss} = 0.6601 $$
+$$ \Large \text{loss} = 0.6608 $$
 
-$$ \Large \text{PPL} = 1.9350 $$
+$$ \Large \text{PPL} = 1.9364 $$
 
-$$ \Large \text{surprise} = 0.6601 \text{ nats} \approx 0.952 \text{ bits} $$
+$$ \Large \text{surprise} = 0.6608 \text{ nats} \approx 0.953 \text{ bits} $$
 
 ### Tool probe accuracy from per-class counts
 

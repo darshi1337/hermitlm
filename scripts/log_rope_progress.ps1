@@ -59,6 +59,25 @@ if ($null -ne $train) {
 }
 
 $line = $parts -join " "
-Add-Content -Path $outFile -Value $line -Encoding utf8
-Set-Content -Path $latestFile -Value $line -Encoding utf8
+# Retry briefly if the retrain pipeline is appending to the same directory.
+foreach ($target in @(@($outFile, $true), @($latestFile, $false))) {
+    $path = $target[0]
+    $append = $target[1]
+    $attempt = 0
+    while ($true) {
+        try {
+            $content = $line + [Environment]::NewLine
+            if ($append) {
+                [System.IO.File]::AppendAllText($path, $content, [System.Text.UTF8Encoding]::new($false))
+            } else {
+                [System.IO.File]::WriteAllText($path, $content, [System.Text.UTF8Encoding]::new($false))
+            }
+            break
+        } catch {
+            $attempt++
+            if ($attempt -ge 10) { throw }
+            Start-Sleep -Milliseconds 200
+        }
+    }
+}
 Write-Host $line

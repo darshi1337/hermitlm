@@ -23,9 +23,29 @@ if (Test-Path $completeFile) {
     exit 0
 }
 
+# Append without holding a provider stream open; retry briefly if another
+# process (the minute monitor or an editor) has the file locked.
+function Write-LogLine([string]$line) {
+    $attempt = 0
+    while ($true) {
+        try {
+            [System.IO.File]::AppendAllText(
+                $logFile,
+                $line + [Environment]::NewLine,
+                [System.Text.UTF8Encoding]::new($false)
+            )
+            return
+        } catch {
+            $attempt++
+            if ($attempt -ge 10) { throw }
+            Start-Sleep -Milliseconds 200
+        }
+    }
+}
+
 function Log([string]$message) {
     $line = "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] $message"
-    Add-Content -Path $logFile -Value $line -Encoding utf8
+    Write-LogLine $line
     Write-Host $line
 }
 
@@ -44,7 +64,21 @@ function Test-Step([string]$name) {
 }
 
 function Mark-Step([string]$name) {
-    Add-Content -Path $stateFile -Value $name -Encoding utf8
+    $attempt = 0
+    while ($true) {
+        try {
+            [System.IO.File]::AppendAllText(
+                $stateFile,
+                $name + [Environment]::NewLine,
+                [System.Text.UTF8Encoding]::new($false)
+            )
+            return
+        } catch {
+            $attempt++
+            if ($attempt -ge 10) { throw }
+            Start-Sleep -Milliseconds 200
+        }
+    }
 }
 
 function Invoke-Step([string]$name, [scriptblock]$body) {
@@ -58,7 +92,7 @@ function Invoke-Step([string]$name, [scriptblock]$body) {
 
     & $body 2>&1 | ForEach-Object {
         $line = $_.ToString()
-        Add-Content -Path $logFile -Value $line -Encoding utf8
+        Write-LogLine $line
         Write-Host $line
     }
 

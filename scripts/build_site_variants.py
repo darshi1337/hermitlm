@@ -1,0 +1,55 @@
+"""Export all three browser model variants and their probe artifacts."""
+
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+VARIANTS = (
+    ("legacy", "checkpoints/legacy_absolute/best_model.pt", "checkpoints/legacy_absolute/decision_probe.pt"),
+    ("rope", "checkpoints/best_model.pt", "checkpoints/decision_probe.pt"),
+    ("lora", "checkpoints/lora_merged_model.pt", "checkpoints/lora_decision_probe.pt"),
+)
+
+
+def run(command: list[str]) -> None:
+    print("+", " ".join(command), flush=True)
+    subprocess.run(command, check=True)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", default="web")
+    args = parser.parse_args()
+    out = Path(args.output_dir)
+    out.mkdir(parents=True, exist_ok=True)
+
+    run([sys.executable, "scripts/merge_lora_checkpoint.py"])
+
+    for name, checkpoint, probe in VARIANTS:
+        fp32 = out / f"model-{name}.onnx"
+        quant = out / f"model-{name}.quant.onnx"
+        run([
+            sys.executable, "scripts/export_onnx.py",
+            "--checkpoint", checkpoint,
+            "--probe", probe,
+            "--output-dir", str(out),
+            "--name", f"model-{name}",
+        ])
+        run([
+            sys.executable, "scripts/quantize_onnx.py",
+            "--input", str(fp32),
+            "--output", str(quant),
+        ])
+        run([
+            sys.executable, "scripts/export_probe.py",
+            "--probe", probe,
+            "--output", str(out / f"probe-{name}.json"),
+        ])
+
+    run([sys.executable, "scripts/write_asset_manifest.py", "--output-dir", str(out)])
+    print("Site variants ready.")
+
+
+if __name__ == "__main__":
+    main()

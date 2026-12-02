@@ -38,27 +38,17 @@ jobs:
 
       - run: pip install -e . onnx onnxscript onnxruntime
 
-      - name: Export model to ONNX
-        run: python scripts/export_onnx.py --output-dir web
+      - name: Export all three model variants (legacy / RoPE / LoRA)
+        run: python scripts/build_site_variants.py --output-dir web
 
-      - name: Quantize model for the web
-        run: python scripts/quantize_onnx.py --input web/model.onnx --output web/model.quant.onnx
-
-      # The page loads the quantized artifact and only falls back to the
-      # full fp32 graph on failure. Dropping it from the Pages artifact cuts
-      # the upload from ~42MB to ~6MB, which is what makes the deployment
-      # finish inside the action timeout instead of stalling in syncing_files.
-      - name: Drop the full fp32 model from the Pages artifact
-        run: rm web/model.onnx
-
-      - name: Export probe head to JSON
-        run: python scripts/export_probe.py --output web/probe.json
+      # The page loads the quantized artifacts and only falls back to fp32
+      # graphs on failure. Dropping the fp32 exports from the Pages artifact
+      # keeps the upload small enough for the action timeout.
+      - name: Drop full fp32 models from the Pages artifact
+        run: find web -maxdepth 1 -name 'model-*.onnx' ! -name '*.quant.onnx' -delete
 
       - name: Fetch vendored onnxruntime assets
         run: python scripts/fetch_vendor.py --output-dir web/vendor
-
-      - name: Write asset manifest for browser cache busting
-        run: python scripts/write_asset_manifest.py --output-dir web
 
       - uses: actions/configure-pages@v5
 

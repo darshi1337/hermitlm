@@ -15,6 +15,10 @@ checkpoints/*
 !checkpoints/decision_probe.pt
 !checkpoints/decision_tool_probe.pt
 !checkpoints/lora_adapter.pt
+!checkpoints/lora_decision_probe.pt
+!checkpoints/lora_decision_tool_probe.pt
+!checkpoints/legacy_absolute/
+!checkpoints/legacy_absolute/*
 # intermediate / optional-stage checkpoints
 checkpoints/step_*.pt
 checkpoints/final_model.pt
@@ -44,6 +48,8 @@ venv/
 train_9000.py
 web/model.onnx
 web/model.quant.onnx
+web/model-*.onnx
+web/probe-*.json
 web/tokenizer.json
 web/asset-manifest.json
 web/vendor/

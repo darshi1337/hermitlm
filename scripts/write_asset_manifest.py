@@ -21,7 +21,11 @@ def _sha256(path: Path) -> str:
 def write_manifest(output_dir: str = "web") -> dict:
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
-    files = ["model.quant.onnx", "tokenizer.json", "probe.json"]
+    files = [
+        "model.quant.onnx", "probe.json", "tokenizer.json",
+        "model-legacy.quant.onnx", "model-rope.quant.onnx", "model-lora.quant.onnx",
+        "probe-legacy.json", "probe-rope.json", "probe-lora.json",
+    ]
     manifest = {
         name: {"sha256": _sha256(out / name), "bytes": (out / name).stat().st_size}
         for name in files

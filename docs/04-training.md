@@ -31,4 +31,4 @@ powershell -ExecutionPolicy Bypass -File scripts/run_lora_finetune.ps1
 python -m hermitlm.training.train_lora --steps 800 --device xpu
 ```
 
-The 800-step XPU run took 205 seconds and improved eval loss from 0.6608 (base) to 0.6594. See chapters 12–19 for the method and `tests/test_lora.py` for the invariants.
+The 800-step XPU run took 205 seconds and improved eval loss from 0.6608 (base) to 0.6594. See chapters 12–15 for the method and `tests/test_lora.py` for the invariants.

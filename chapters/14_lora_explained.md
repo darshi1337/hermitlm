@@ -1,6 +1,6 @@
-# Chapter 14 — LoRA Explained
+# Chapter 14 — LoRA and QLoRA
 
-> *A big matrix can often be replaced by two skinny ones. LoRA learns the skinny pair.*
+> *A big matrix can often be replaced by two skinny ones. QLoRA shrinks the book as well.*
 
 ---
 
@@ -8,7 +8,7 @@
 
 Suppose a crab's "how to reply" muscle is a big sheet of 320 × 960 knobs. Relearning the whole sheet for every new job is slow. LoRA pins the sheet down and tapes a much smaller strip alongside it. Only the strip moves.
 
-The strip is a **low-rank** update: instead of learning a full matrix, we learn two thin matrices that multiply together.
+QLoRA first **shrinks the book** by printing it in 4-bit instead of 32-bit ink, then tapes the same strip beside it. The strip still learns; the book never changes.
 
 ```mermaid
 flowchart LR
@@ -30,7 +30,7 @@ A full update matrix has `out × in` entries. LoRA writes it as a product:
 
 $$ \Large \Delta W = BA $$
 
-where `A` has shape `r × in` and `B` has shape `out × r`. The rank `r` is tiny compared with both dimensions.
+`A` has shape `r × in`, `B` has shape `out × r`, and `r` is tiny compared with both.
 
 For HermitLM's attention QKV projection:
 
@@ -38,41 +38,13 @@ $$ \Large \text{full matrix} = 960 \times 320 = 307{,}200 $$
 
 $$ \Large \text{LoRA with } r=8 = 8(960 + 320) = 10{,}240 $$
 
-That is **3.33%** of the full matrix for that layer.
+That is **3.33%** of the full matrix. A rank-`r` matrix cannot represent every change, but task-specific changes usually live in a much smaller space than the full weight space.
 
-### Why a product works
-
-A rank-`r` matrix cannot represent every possible change, but most task-specific changes live in a much smaller space than the full weight space. Training finds the important directions; the rest of the weight stays exactly as pretrained.
-
----
-
-## Forward pass
-
-A wrapped linear layer computes the original result plus the adapter update:
+A wrapped linear layer computes:
 
 $$ \Large h = Wx + \frac{\alpha}{r}BAx $$
 
-`α/r` is a scaling factor. With `r = 8` and `α = 16`, the scale is `2`. It keeps the update size stable when you change the rank.
-
-Initialisation matters:
-
-- `A` is random (kaiming uniform).
-- `B` is exactly zero.
-
-So `BA = 0` at the start and the model behaves **identically** to the base model. Training gradually moves `B` away from zero.
-
-`hermitlm/training/lora.py:35-80` implements this:
-
-```python
-def forward(self, x):
-    out = self.base(x)
-    if self.merged:
-        return out
-    delta = F.linear(F.linear(self.dropout(x), self.lora_A), self.lora_B)
-    return out + delta * self.scaling
-```
-
-The base layer is frozen; dropout is applied to the input before adapter `A`.
+With `r = 8` and `α = 16`, the scale is `2`. `A` is random (kaiming uniform) and `B` starts at zero, so `BA = 0` at initialisation and the model behaves exactly like the base. `hermitlm/training/lora.py:35-80` implements this.
 
 ---
 
@@ -96,59 +68,66 @@ With six blocks:
 
 $$ \Large 6 \times 42{,}240 = 253{,}440 $$
 
-The token embedding and tied LM head are **not** adapted. They stay frozen, which preserves the tokenizer's geometry.
+The token embedding and tied LM head are not adapted; the tokenizer's geometry stays frozen.
 
----
+### Saving and merging
 
-## Applying, saving and merging
-
-`apply_lora(model, config)` wraps the target layers, freezes all base parameters and leaves only `lora_A` / `lora_B` trainable.
-
-`save_adapter(model, path)` writes a small checkpoint:
-
-```python
-{
-    "config": {"r": 8, "alpha": 16.0, "dropout": 0.05, "targets": [...]},
-    "adapters": {"blocks.0.attn.qkv": {"lora_A": ..., "lora_B": ...}, ...},
-    "step": ...,
-    "eval_loss": ...,
-    "base_checkpoint": "checkpoints/best_model.pt",
-}
-```
-
-`load_adapter(model, path)` rebuilds the same wrappers and copies the two tensors into each.
-
-`merge_lora(model)` folds `BA` into the base weights and removes the wrappers:
+`apply_lora` wraps the targets and freezes all base parameters. `save_adapter` writes the two tensors per layer plus config and metadata. `load_adapter` rebuilds the wrappers. `merge_lora` folds the update into the base weights and restores plain `Linear` layers:
 
 $$ \Large W_{\text{merged}} = W + \frac{\alpha}{r}BA $$
 
-After merging, the model is again a plain `HermitLM` and exports to ONNX normally. Chapter 21 explains why merging should happen in a **copy**, never over `best_model.pt`: the probes are hash-pinned to the base checkpoint.
+Merge into a **copy**, never over `best_model.pt`: the probes are hash-pinned to the base checkpoint. Chapter 20 explains the browser export path.
 
 ---
 
-## A tiny worked example
+## QLoRA: quantization plus LoRA
 
-Take `in = 2`, `out = 2`, `r = 1`, `α = 1`.
+Three ideas:
 
-$$ \Large A = [1,\ 2],\quad B = \begin{bmatrix}3\\4\end{bmatrix} $$
+1. **4-bit NF4 storage.** Weights are stored as 16 symbols instead of 32-bit floats.
+2. **Double quantization.** The quantization constants are themselves quantized.
+3. **Paged optimizers.** Optimizer states can spill to host memory.
 
-$$ \Large BA = \begin{bmatrix}3 & 6\\4 & 8\end{bmatrix} $$
+Only `A` and `B` train in higher precision. A quantized weight is read back approximately:
 
-The update matrix has four entries and LoRA stored `1 × 2 + 2 × 1 = 4` numbers — no saving at all, because this toy is too small. With the real QKV dimensions the saving is large: 10,240 stored instead of 307,200.
+$$ \Large \hat{w} = q(c) $$
+
+$$ \Large h = \hat{W}x + \frac{\alpha}{r}BAx $$
+
+Gradients still flow only to `A` and `B`.
+
+### Memory math
+
+$$ \Large \text{fp32 base} = 8{,}286{,}726 \times 4 = 33{,}146{,}904 \text{ bytes} $$
+
+$$ \Large \text{4-bit base} \approx \frac{33{,}146{,}904}{8} \approx 4{,}143{,}363 \text{ bytes} $$
+
+That saves about 29 MB here. For a 7-billion-parameter model the same ratio saves roughly 24 GB — which is why QLoRA matters. For this crab, plain LoRA is simpler.
+
+| Requirement | Status here |
+|---|---|
+| `bitsandbytes` | Not installed |
+| NVIDIA CUDA | Not available |
+| Intel Arc XPU 4-bit kernels | Limited |
+| `peft` | Not installed; LoRA is hand-written |
+
+QLoRA is documented as a concept, not wired into `train_lora.py`.
+
+| Method | Base precision | Trainable | Memory saving |
+|---|---|---:|---|
+| Full | fp32 / bf16 | all 8.29M | none |
+| LoRA | fp32 / bf16 | 253,440 | optimizer states only |
+| QLoRA | 4-bit NF4 | 253,440 | base weights ~8× smaller |
 
 ---
 
 ## Math and calculations
 
-### General adapter parameter count
-
-$$ \Large P_{\text{adapter}} = r\sum_{\ell}(in_\ell + out_\ell) $$
-
-### Scaling
+$$ \Large P_{\text{adapter}} = r\sum_{\ell}(in_\ell + out_\ell) = 253{,}440 $$
 
 $$ \Large s = \frac{\alpha}{r} = \frac{16}{8} = 2 $$
 
-### Share of the model
+$$ \Large \text{compression ratio} = \frac{32}{4} = 8 $$
 
 $$ \Large \frac{253{,}440}{8{,}286{,}726} = 3.06\% $$
 
@@ -160,11 +139,10 @@ $$ \Large \frac{253{,}440}{8{,}286{,}726} = 3.06\% $$
 |---|---|
 | `hermitlm/training/lora.py:18-32` | `LoRAConfig` and validation |
 | `hermitlm/training/lora.py:35-80` | `LoRALinear.forward`, `merge`, `unmerge` |
-| `hermitlm/training/lora.py:99-120` | `apply_lora` injects adapters and freezes the base |
-| `hermitlm/training/lora.py:133-147` | `merge_lora` restores plain linear layers |
+| `hermitlm/training/lora.py:99-147` | `apply_lora`, `merge_lora` |
 | `hermitlm/training/lora.py:149-190` | `save_adapter` and `load_adapter` |
 | `tests/test_lora.py` | Identity, merge equivalence and save/load tests |
 
 ---
 
-**Next:** [Chapter 15 — QLoRA Explained](15_qlora_explained.md)
+**Next:** [Chapter 15 — Full Fine-Tuning and Preference Tuning](15_full_finetune.md)

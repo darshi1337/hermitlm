@@ -52,7 +52,7 @@ The README is an index. Each topic has its own file:
 ## Quick links
 
 - [22-chapter textbook](chapters/README.md), starting with [the overview](chapters/00_overview.md).
-- [Fine-tuning chapters 12–19](chapters/12_what_is_finetuning.md) — LoRA, QLoRA, data prep and DPO.
-- [Formula and hyperparameter sheet](chapters/22_glossary_math.md).
+- [Fine-tuning chapters 12–15](chapters/12_what_is_finetuning.md) — LoRA, QLoRA, data prep and DPO.
+- [Formula and hyperparameter sheet](chapters/18_glossary_math.md).
 - [Calibration work status](docs/calibration-improvements.md).
 - [Pre-deploy diagnostics](docs/14-development.md) — `python -m hermitlm.tools.check`.

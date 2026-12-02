@@ -1,4 +1,4 @@
-# Chapter 22 — Glossary and Formula Sheet
+# Chapter 18 — Glossary and Formula Sheet
 
 > *Everything in one place. Use it as a reference while you read the code.*
 
@@ -250,7 +250,7 @@ $$ \Large \text{macro F1} = \frac{1}{K}\sum_{c=1}^{K}\frac{2 P_c R_c}{P_c+R_c} $
 
 $$ \Large \text{95\% CI} = \left[\text{2.5th percentile}, \text{97.5th percentile}\right] $$
 
-### Chapter 17 — RLHF
+### Chapter 15 — Full and preference tuning
 
 Score-head reranking uses the calibrated levels `level_k` from `web/probe.json`:
 
@@ -258,7 +258,7 @@ $$ \Large \text{expected} = \sum_{k=0}^{4} \text{level}_k\,p_k $$
 
 $$ \Large R = 2\min(\text{overlap}, 0.4) - 1.5\,\text{repetition} - \text{length penalty} - \text{style penalty} - 3\,\text{break-phrase count} $$
 
-### Chapter 20 — Export
+### Chapter 16 — Export
 
 $$ \Large \text{scale} = \frac{r_{\max}-r_{\min}}{255} $$
 
@@ -266,7 +266,7 @@ $$ \Large \text{zero point} = \text{round}\left(-\frac{r_{\min}}{\text{scale}}\r
 
 $$ \Large q = \text{clip}\left(\text{round}\left(\frac{r}{\text{scale}}\right)+\text{zero point}, 0, 255\right) $$
 
-### Chapter 21 — Evaluation
+### Chapter 17 — Evaluation
 
 $$ \Large \text{PPL} = 1.931 $$
 
@@ -276,7 +276,7 @@ $$ \Large \text{paired CI} = \text{bootstrap distribution of }(\text{stat}_b-\te
 
 ---
 
-### Chapters 12–19 — Fine-tuning
+### Chapters 12–15 — Fine-tuning
 
 $$ \Large \Delta W = BA $$
 

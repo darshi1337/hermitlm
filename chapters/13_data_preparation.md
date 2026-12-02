@@ -136,4 +136,4 @@ For LoRA you do not need a new corpus. `train_lora.py` reuses the same loaders; 
 
 ---
 
-**Next:** [Chapter 14 — LoRA Explained](14_lora_explained.md)
+**Next:** [Chapter 14 — LoRA and QLoRA](14_lora_explained.md)

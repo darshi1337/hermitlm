@@ -11,7 +11,7 @@ This is a chapter set that explains **how HermitLM is built, trained, tuned, exp
 | 3️⃣ **Annotated code** | Short quotes with `file:line` | Read the real implementation |
 | 4️⃣ **Diagram** | Mermaid | Watch data move through the system |
 
-Every chapter ends with a **Math and calculations** section. Chapter 22 collects every formula into one sheet. Chapters 12–19 cover fine-tuning: data, full, LoRA, QLoRA, RLHF/DPO and the choice between prompting and training.
+Every chapter ends with a **Math and calculations** section. Chapter 18 collects every formula into one sheet. Chapters 12–15 cover fine-tuning: data, LoRA/QLoRA, full training and preference tuning.
 
 For shorter topic summaries, see the split [README index](../README.md) and the files under `docs/`.
 
@@ -33,17 +33,13 @@ For shorter topic summaries, see the split [README index](../README.md) and the 
 | **[9: Generation](09_generation.md)** | Temperature, top-k, top-p, stop tokens, best-of-N, streaming |
 | **[10: Tools and routing](10_tools.md)** | Function tags, keywords, probe routing, confusion escalation |
 | **[11: The decision model](11_decision_model.md)** | Frozen hidden states, linear heads, calibration, metrics, 7 and 21 intents |
-| **[12: What is fine-tuning?](12_what_is_finetuning.md)** | Full, LoRA and QLoRA; why fine-tune at all |
+| **[12: What is fine-tuning?](12_what_is_finetuning.md)** | Full, LoRA, QLoRA, and prompt vs fine-tune |
 | **[13: Data preparation](13_data_preparation.md)** | Chat templates, token IDs, right padding, masked loss |
-| **[14: LoRA explained](14_lora_explained.md)** | Low-rank updates, scaling, target modules, merge |
-| **[15: QLoRA explained](15_qlora_explained.md)** | 4-bit bases, memory math, why not on this XPU |
-| **[16: Full fine-tuning](16_full_finetune.md)** | The SFT loop, AdamW, cosine decay, artifact rebuild |
-| **[17: RLHF with PPO and DPO](17_rlhf.md)** | Persona reward, clipped surrogate, GAE, preference loss |
-| **[18: DPO explained](18_dpo_explained.md)** | Preference pairs, frozen reference, the DPO loss |
-| **[19: Prompt vs fine-tune](19_prompt_vs_finetune.md)** | When to write a prompt and when to train |
-| **[20: Export and the browser](20_export_browser.md)** | ONNX, uint8 quantization, onnxruntime-web, SHA-256 cache keys |
-| **[21: Evaluation](21_evaluation.md)** | Perplexity, persona reward, tool triggers, ECE, bootstrap intervals |
-| **[22: Glossary and formula sheet](22_glossary_math.md)** | Every formula, hyperparameter, file and caveat in one place |
+| **[14: LoRA and QLoRA](14_lora_explained.md)** | Low-rank updates, merge, 4-bit bases, memory math |
+| **[15: Full fine-tuning and preference tuning](15_full_finetune.md)** | AdamW, cosine decay, PPO scorecard, DPO loss |
+| **[16: Export and the browser](16_export_browser.md)** | ONNX, uint8 quantization, onnxruntime-web, SHA-256 cache keys |
+| **[17: Evaluation](17_evaluation.md)** | Perplexity, persona reward, tool triggers, ECE, bootstrap intervals |
+| **[18: Glossary and formula sheet](18_glossary_math.md)** | Every formula, hyperparameter, file and caveat in one place |
 
 > Start at chapter 0 and read in order. Each chapter uses the vocabulary of the ones before it.
 
@@ -51,7 +47,7 @@ For shorter topic summaries, see the split [README index](../README.md) and the 
 
 ## The one-paragraph version
 
-A user message becomes token IDs (chapter 2). Each ID becomes a 320-number vector (chapter 3); RoPE rotates queries and keys by seat index inside attention (chapter 4). Six blocks of attention and SwiGLU mix those vectors (chapters 5–6). The last position produces 3,766 logits, and sampling picks one token at a time (chapter 9). In parallel, a frozen block-6 hidden state feeds tiny linear heads that classify intent and route tools (chapters 10–11). The whole 8.29M-parameter model is exported to ONNX, quantized from 38.2 MB to 9.9 MB, and runs in the browser (chapter 20). A LoRA fine-tune trains only 253,440 extra numbers on top of the frozen base (chapters 12–19).
+A user message becomes token IDs (chapter 2). Each ID becomes a 320-number vector (chapter 3); RoPE rotates queries and keys by seat index inside attention (chapter 4). Six blocks of attention and SwiGLU mix those vectors (chapters 5–6). The last position produces 3,766 logits, and sampling picks one token at a time (chapter 9). In parallel, a frozen block-6 hidden state feeds tiny linear heads that classify intent and route tools (chapters 10–11). The whole 8.29M-parameter model is exported to ONNX, quantized from 38.2 MB to 9.9 MB, and runs in the browser (chapter 16). A LoRA fine-tune trains only 253,440 extra numbers on top of the frozen base (chapters 12–15).
 
 ---
 

@@ -36,9 +36,14 @@ Eval: perplexity 1.931, persona reward ~0.46 (sampling varies). On generated eva
 7-way probe scores 0.5303 and the 21-way head 0.3939 — the honest generalization gap. The
 tool-routing probe scores 0.7500 on 80 hand-authored queries.
 
+Fine-tuning: a short LoRA run (800 steps on Intel Arc XPU) trained 253,440 adapter parameters on
+top of the frozen base. It improved eval loss from 0.6608 to 0.6594 (best at step 700). The
+adapter is a separate file; the base checkpoint, probes and browser artifacts are unchanged.
+
 ## Files
 
 - `best_model.pt`: PyTorch checkpoint (model_state_dict + config)
+- `lora_adapter.pt`: LoRA adapter (rank 8, alpha 16) for the frozen base
 - `config.json`: model and training config
 - `tokenizer.json`: byte-level BPE tokenizer
 - `model.onnx`: full-precision ONNX export for the browser UI
@@ -61,9 +66,13 @@ config = HermitConfig(**ckpt["config"])
 model = HermitLM(config)
 model.load_state_dict(ckpt["model_state_dict"])
 tokenizer = Tokenizer.from_file(f"{repo}/tokenizer.json")
+
+# Optional: apply the published LoRA adapter
+from hermitlm.training.lora import load_adapter
+load_adapter(model, f"{repo}/lora_adapter.pt")
 ```
 
-Browser chat uses `model.quant.onnx` with fallback to `model.onnx`.
+Browser chat uses `model.quant.onnx` with fallback to `model.onnx`; it does not include the LoRA adapter.
 """
 
 
@@ -77,6 +86,7 @@ def main():
     p.add_argument("--tokenizer", default="data/tokenizer.json")
     p.add_argument("--probe", default="checkpoints/decision_probe.pt")
     p.add_argument("--tool-probe", default="checkpoints/decision_tool_probe.pt")
+    p.add_argument("--adapter", default="checkpoints/lora_adapter.pt")
     p.add_argument("--private", action="store_true")
     p.add_argument("--commit-message", default="Upload HermitLM 8M")
     p.add_argument("--dry-run", action="store_true")
@@ -92,6 +102,7 @@ def main():
         a.quant_onnx: "model.quant.onnx",
         a.probe: "decision_probe.pt",
         a.tool_probe: "decision_tool_probe.pt",
+        a.adapter: "lora_adapter.pt",
     }
     missing = [f for f in files if not os.path.isfile(f)]
     if missing:

@@ -1,4 +1,4 @@
-# Chapter 21 — DPO Explained
+# Chapter 18 — DPO Explained
 
 > *DPO is teaching by example pairs instead of by reward score.*
 
@@ -75,7 +75,7 @@ The reference forward pass is wrapped in `torch.no_grad()`, so only the policy r
 | Batch | Rollout-based | 4 pairs |
 | Stability | Needs clipping and GAE | Simpler, no clipping |
 
-Chapter 12 covers the PPO path. Both produce optional checkpoints; neither is the shipped `best_model.pt`.
+Chapter 17 covers the PPO path. Both produce optional checkpoints; neither is the shipped `best_model.pt`.
 
 ---
 
@@ -118,4 +118,4 @@ The loss is near `ln 2` when the policy cannot tell the pair apart, and approach
 
 ---
 
-**Next:** [Chapter 22 — Prompt vs fine-tune](22_prompt_vs_finetune.md)
+**Next:** [Chapter 19 — Prompt vs Fine-Tune](19_prompt_vs_finetune.md)

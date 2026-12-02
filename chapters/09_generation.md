@@ -310,4 +310,4 @@ The browser displays tokens per second from the count and elapsed time (`web/ind
 
 ---
 
-**Next:** [Chapter 10 — Tools and routing](10_tools.md)
+**Next:** [Chapter 10 — Tools and Routing](10_tools.md)

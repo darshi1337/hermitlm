@@ -1,4 +1,4 @@
-# Chapter 19 — Data Preparation
+# Chapter 13 — Data Preparation
 
 > *A fine-tune is only as good as the examples you feed it.*
 
@@ -136,4 +136,4 @@ For LoRA you do not need a new corpus. `train_lora.py` reuses the same loaders; 
 
 ---
 
-**Next:** [Chapter 20 — Full fine-tuning](20_full_finetune.md)
+**Next:** [Chapter 14 — LoRA Explained](14_lora_explained.md)

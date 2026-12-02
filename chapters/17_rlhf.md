@@ -1,4 +1,4 @@
-# Chapter 12 — RLHF with PPO and DPO
+# Chapter 17 — RLHF with PPO and DPO
 
 > *Supervised training teaches the crab to talk. Preference tuning teaches it to stay in character.*
 
@@ -407,4 +407,4 @@ The shipped model uses SFT only. PPO and DPO checkpoints remain optional demos f
 
 ---
 
-**Next:** [Chapter 13 — Export and the browser](13_export_browser.md)
+**Next:** [Chapter 18 — DPO Explained](18_dpo_explained.md)

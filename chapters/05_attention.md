@@ -296,4 +296,4 @@ Subtracting the maximum keeps the exponentials in a safe range. With `z = −∞
 
 ---
 
-**Next:** [Chapter 6 — The transformer block](06_transformer_block.md)
+**Next:** [Chapter 6 — The Transformer Block](06_transformer_block.md)

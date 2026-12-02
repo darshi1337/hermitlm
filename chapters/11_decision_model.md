@@ -473,4 +473,4 @@ gets about 0.752. The full calculation appears in the math section.
 
 ---
 
-**Next:** [Chapter 12 — RLHF with PPO and DPO](12_rlhf.md)
+**Next:** [Chapter 12 — What Is Fine-Tuning?](12_what_is_finetuning.md)

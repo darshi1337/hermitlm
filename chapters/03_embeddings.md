@@ -254,4 +254,4 @@ Real rows are short (about 20 words, well under 512 tokens), so the true number 
 
 ---
 
-**Next:** [Chapter 4 — Positional encoding and RoPE](04_positional_encoding.md)
+**Next:** [Chapter 4 — Positional Encoding and RoPE](04_positional_encoding.md)

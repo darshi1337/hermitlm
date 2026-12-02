@@ -328,4 +328,4 @@ $$ \Large \text{all LayerNorms} = 7{,}680 + 640 = 8{,}320 $$
 
 ---
 
-**Next:** [Chapter 7 — The complete model](07_gpt_model.md)
+**Next:** [Chapter 7 — The Complete Model](07_gpt_model.md)

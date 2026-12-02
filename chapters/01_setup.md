@@ -170,7 +170,7 @@ python -m http.server 8000
 
 The page downloads `model.quant.onnx`, `tokenizer.json` and `probe.json`, then runs everything locally.
 
-> The local `web/` folder currently contains an older ONNX with a 2,831-token vocabulary. The deploy workflow regenerates all web artifacts from the current checkpoint. Chapter 13 covers this mismatch.
+> The local `web/` folder currently contains an older ONNX with a 2,831-token vocabulary. The deploy workflow regenerates all web artifacts from the current checkpoint. Chapter 20 covers this mismatch.
 
 ---
 
@@ -226,4 +226,4 @@ The repository records 115 passed and 2 skipped tests. `python -m hermitlm.tools
 
 ---
 
-**Next:** [Chapter 2 — Tokenization](02_tokenization.md)
+**Next:** [Chapter 2 — Tokenization: From Words to Numbers](02_tokenization.md)

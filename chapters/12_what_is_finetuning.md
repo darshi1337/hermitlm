@@ -1,4 +1,4 @@
-# Chapter 16 — What Is Fine-Tuning?
+# Chapter 12 — What Is Fine-Tuning?
 
 > *Pretraining teaches a crab to speak. Fine-tuning teaches it a job.*
 
@@ -27,7 +27,7 @@ flowchart LR
 | LoRA | Small low-rank add-ons | 253,440 with `r=8` | Many tasks, cheap storage, fast experiments |
 | QLoRA | LoRA on a 4-bit frozen base | Same as LoRA plus quantizer | Large models on small GPUs |
 
-HermitLM already has full fine-tuning (`hermitlm/training/train.py`) and DPO/PPO (`dpo.py`, `ppo.py`). Chapter 17 adds LoRA on top of the shipped RoPE checkpoint.
+HermitLM already has full fine-tuning (`hermitlm/training/train.py`) and DPO/PPO (`dpo.py`, `ppo.py`). Chapter 14 adds LoRA on top of the shipped RoPE checkpoint.
 
 ## Why not just prompt?
 
@@ -54,7 +54,7 @@ With LoRA, the base weight stays fixed and only a small update is learned:
 
 $$ \Large W' = W + \frac{\alpha}{r}BA $$
 
-Chapter 17 derives this. For now, the important fact is that `W` is frozen and `BA` is small.
+Chapter 14 derives this. For now, the important fact is that `W` is frozen and `BA` is small.
 
 ### Parameter fraction in this repo
 
@@ -104,7 +104,7 @@ The shipped artifacts stay valid. The probes are hash-pinned to `best_model.pt`,
 | Adapter file | `checkpoints/lora_adapter.pt`, 1,033,209 bytes |
 | Progress log | `eval_out/lora_progress.log` |
 
-The base checkpoint, probes and browser artifacts were not touched. The change is small but real; chapter 20 explains why a full fine-tune costs far more for a comparable change.
+The base checkpoint, probes and browser artifacts were not touched. The change is small but real; chapter 16 explains why a full fine-tune costs far more for a comparable change.
 
 ---
 
@@ -129,4 +129,4 @@ $$ \Large \text{adapter overhead} = 8{,}286{,}726 - 253{,}440 = 8{,}033{,}286 \t
 
 ---
 
-**Next:** [Chapter 17 — LoRA explained](17_lora_explained.md)
+**Next:** [Chapter 13 — Data Preparation](13_data_preparation.md)

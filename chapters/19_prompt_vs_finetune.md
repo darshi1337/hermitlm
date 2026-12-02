@@ -1,4 +1,4 @@
-# Chapter 22 — Prompt vs Fine-Tune
+# Chapter 19 — Prompt vs Fine-Tune
 
 > *A prompt is a note you hand the crab. A fine-tune changes the crab.*
 
@@ -106,4 +106,4 @@ $$ \Large \text{fine-tune cost} = \text{training steps} \times \text{time per st
 
 ---
 
-**Next:** [Chapters index](README.md)
+**Next:** [Chapter 20 — Export and the Browser](20_export_browser.md)

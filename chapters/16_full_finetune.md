@@ -1,4 +1,4 @@
-# Chapter 20 — Full Fine-Tuning
+# Chapter 16 — Full Fine-Tuning
 
 > *Full fine-tuning moves every knob. LoRA moves the ones that matter most.*
 
@@ -118,4 +118,4 @@ $$ \Large \text{saving} \approx 64.3 \text{ MB} $$
 
 ---
 
-**Next:** [Chapter 21 — DPO explained](21_dpo_explained.md)
+**Next:** [Chapter 17 — RLHF with PPO and DPO](17_rlhf.md)

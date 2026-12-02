@@ -338,4 +338,4 @@ $$ \Large (R_m q)^\top (R_n k) = q^\top R_{n-m} k $$
 
 ---
 
-**Next:** [Chapter 5 — Attention](05_attention.md)
+**Next:** [Chapter 5 — Attention: The Secret Sauce](05_attention.md)

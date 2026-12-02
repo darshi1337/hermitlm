@@ -276,4 +276,4 @@ $$ \Large \text{runtime reply limit} = 80 \text{ tokens} $$
 
 ---
 
-**Next:** [Chapter 3 — Embeddings and positions](03_embeddings.md)
+**Next:** [Chapter 3 — Embeddings and Positions](03_embeddings.md)

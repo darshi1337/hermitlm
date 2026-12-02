@@ -1,4 +1,4 @@
-# Chapter 18 — QLoRA Explained
+# Chapter 15 — QLoRA Explained
 
 > *QLoRA is LoRA with the big frozen book printed in tiny letters.*
 
@@ -65,7 +65,7 @@ For a 7-billion-parameter model the same ratio saves roughly 24 GB — which is 
 | Intel Arc XPU support | Limited for 4-bit kernels |
 | `peft` | Not installed; LoRA is hand-written |
 
-The hand-written LoRA in chapter 17 needs only PyTorch. QLoRA is documented as a concept so you know where to go when the model grows; it is not wired into `train_lora.py`.
+The hand-written LoRA in chapter 14 needs only PyTorch. QLoRA is documented as a concept so you know where to go when the model grows; it is not wired into `train_lora.py`.
 
 If you later add it, the natural place is a quantizer interface around `LoRALinear.base`, keeping `save_adapter` unchanged — the adapter tensors have the same shapes in both modes.
 
@@ -101,4 +101,4 @@ $$ \Large \text{quantized bytes per parameter} = 0.5 $$
 
 ---
 
-**Next:** [Chapter 19 — Data preparation](19_data_preparation.md)
+**Next:** [Chapter 16 — Full Fine-Tuning](16_full_finetune.md)

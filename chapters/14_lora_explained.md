@@ -1,4 +1,4 @@
-# Chapter 17 — LoRA Explained
+# Chapter 14 — LoRA Explained
 
 > *A big matrix can often be replaced by two skinny ones. LoRA learns the skinny pair.*
 
@@ -122,7 +122,7 @@ The token embedding and tied LM head are **not** adapted. They stay frozen, whic
 
 $$ \Large W_{\text{merged}} = W + \frac{\alpha}{r}BA $$
 
-After merging, the model is again a plain `HermitLM` and exports to ONNX normally. Chapter 14 explains why merging should happen in a **copy**, never over `best_model.pt`: the probes are hash-pinned to the base checkpoint.
+After merging, the model is again a plain `HermitLM` and exports to ONNX normally. Chapter 21 explains why merging should happen in a **copy**, never over `best_model.pt`: the probes are hash-pinned to the base checkpoint.
 
 ---
 
@@ -167,4 +167,4 @@ $$ \Large \frac{253{,}440}{8{,}286{,}726} = 3.06\% $$
 
 ---
 
-**Next:** [Chapter 18 — QLoRA explained](18_qlora_explained.md)
+**Next:** [Chapter 15 — QLoRA Explained](15_qlora_explained.md)

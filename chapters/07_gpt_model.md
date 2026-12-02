@@ -278,4 +278,4 @@ This is why the browser takes only the last position's 3,766 logits for sampling
 
 ---
 
-**Next:** [Chapter 8 — Data and training](08_training.md)
+**Next:** [Chapter 8 — Data and Training](08_training.md)

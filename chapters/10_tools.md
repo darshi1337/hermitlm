@@ -325,4 +325,4 @@ High-precision checks go first so they handle most cases before the slower probe
 
 ---
 
-**Next:** [Chapter 11 — The decision model](11_decision_model.md)
+**Next:** [Chapter 11 — The Decision Model](11_decision_model.md)

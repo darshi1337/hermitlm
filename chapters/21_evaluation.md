@@ -1,4 +1,4 @@
-# Chapter 14 — Evaluation
+# Chapter 21 — Evaluation
 
 > *A model can sound confident and still be wrong. Evaluation measures both the guesses and the confidence.*
 
@@ -70,7 +70,7 @@ The shipped best checkpoint's stored eval loss is 0.6608 → `exp(0.6608) = 1.93
 69:    avg_r = sum(rewards) / max(1, len(rewards))
 ```
 
-Ten held-out prompts, 48 tokens each, temperature 0.6, top-k 20. Chapter 12 defines `score_response`.
+Ten held-out prompts, 48 tokens each, temperature 0.6, top-k 20. Chapter 17 defines `score_response`.
 
 Current `eval_out/sft/report.json`: **0.461**.
 
@@ -373,4 +373,4 @@ $$ \Large \text{test rows} = 126 - 60 = 66 $$
 
 ---
 
-**Next:** [Chapter 15 — Glossary and formula sheet](15_glossary_math.md)
+**Next:** [Chapter 22 — Glossary and Formula Sheet](22_glossary_math.md)

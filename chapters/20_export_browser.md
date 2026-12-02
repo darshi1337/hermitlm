@@ -1,4 +1,4 @@
-# Chapter 13 — Export and the Browser
+# Chapter 20 — Export and the Browser
 
 > *The training rig stays on the workbench. A quantized copy of the model goes into the shop window.*
 
@@ -344,4 +344,4 @@ There is no Python process and no server call for chat generation. Web search an
 
 ---
 
-**Next:** [Chapter 14 — Evaluation](14_evaluation.md)
+**Next:** [Chapter 21 — Evaluation](21_evaluation.md)

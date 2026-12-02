@@ -124,6 +124,7 @@ def test_config_validation():
 
 
 def test_merged_toy_model_exports_to_onnx(tmp_path):
+    pytest.importorskip("onnx", reason="ONNX export requires the onnx package")
     from torch import nn
 
     class LogitsOnly(nn.Module):

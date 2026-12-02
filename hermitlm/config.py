@@ -14,6 +14,9 @@ class HermitConfig:
 
     dropout: float = 0.1
 
+    # False only for the legacy pre-RoPE checkpoint, which stores pos_emb.
+    use_rope: bool = True
+
     pad_id: int = 0
     bos_id: int = 1
     eos_id: int = 2

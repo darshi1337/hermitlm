@@ -61,6 +61,28 @@ def test_model_has_rope_and_no_absolute_position_table():
     assert all(block.attn.rotary.head_dim == 4 for block in model.blocks)
 
 
+def test_legacy_mode_restores_learned_positions():
+    config = HermitConfig(d_model=16, n_layers=2, n_heads=4, ffn_hidden=32, vocab_size=64, use_rope=False)
+    model = HermitLM(config)
+
+    assert model.pos_emb.weight.numel() == config.max_seq_len * config.d_model
+    assert all(block.attn.rotary is None for block in model.blocks)
+    logits, _ = model(torch.randint(0, config.vocab_size, (2, 8)))
+    assert logits.shape == (2, 8, config.vocab_size)
+
+
+def test_legacy_checkpoint_loads_without_rope():
+    from hermitlm.training.model import load_model_from_checkpoint
+
+    path = "checkpoints/legacy_absolute/best_model.pt"
+    if not os.path.exists(path):
+        pytest.skip("requires local legacy checkpoint")
+    model, _ = load_model_from_checkpoint(path)
+    assert model.config.use_rope is False
+    assert hasattr(model, "pos_emb")
+    assert model.param_count() == 8_450_566
+
+
 def test_rope_gradients_reach_queries_and_keys():
     rope = RotaryEmbedding(head_dim=8, max_seq_len=16)
     q = torch.randn(1, 2, 16, 8, requires_grad=True)

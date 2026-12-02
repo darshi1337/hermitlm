@@ -5,6 +5,8 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
+from hermitlm.config import HermitConfig
+
 
 def rotate_half(x):
     """Rotate the two halves of the last dimension, GPT-NeoX style."""
@@ -59,7 +61,7 @@ class Attention(nn.Module):
         self.qkv = nn.Linear(config.d_model, 3 * config.d_model)
         self.out = nn.Linear(config.d_model, config.d_model)
         self.dropout = nn.Dropout(config.dropout)
-        self.rotary = RotaryEmbedding(self.head_dim, config.max_seq_len)
+        self.rotary = RotaryEmbedding(self.head_dim, config.max_seq_len) if config.use_rope else None
 
     def forward(self, x, mask=None):
         B, T, C = x.shape
@@ -70,7 +72,8 @@ class Attention(nn.Module):
         q, k, v = qkv[0], qkv[1], qkv[2]
 
         # Position enters here: rotate queries and keys by their seat index.
-        q, k = self.rotary(q, k)
+        if self.rotary is not None:
+            q, k = self.rotary(q, k)
 
         attn = (q @ k.transpose(-2, -1)) / math.sqrt(self.head_dim)
 
@@ -125,6 +128,8 @@ class HermitLM(nn.Module):
         self.config = config
 
         self.tok_emb = nn.Embedding(config.vocab_size, config.d_model)
+        if not config.use_rope:
+            self.pos_emb = nn.Embedding(config.max_seq_len, config.d_model)
 
         self.drop = nn.Dropout(config.dropout)
 
@@ -150,6 +155,15 @@ class HermitLM(nn.Module):
         elif isinstance(m, nn.Embedding):
             nn.init.normal_(m.weight, mean=0.0, std=0.02)
 
+    def _embed(self, idx):
+        """Token lookup, plus learned positions only for the legacy model."""
+        x = self.tok_emb(idx)
+        pos_emb = getattr(self, "pos_emb", None)
+        if pos_emb is not None:
+            pos = torch.arange(0, idx.size(1), device=idx.device)
+            x = x + pos_emb(pos)
+        return self.drop(x)
+
     @overload
     def forward(
         self, idx: torch.Tensor, targets: torch.Tensor | None = None, return_hidden: Literal[False] = False
@@ -163,8 +177,7 @@ class HermitLM(nn.Module):
     def forward(self, idx, targets=None, return_hidden=False):
         _B, T = idx.shape
 
-        x = self.tok_emb(idx)
-        x = self.drop(x)
+        x = self._embed(idx)
 
         # causal mask
         mask = torch.tril(torch.ones(T, T, device=idx.device)).bool()
@@ -192,8 +205,7 @@ class HermitLM(nn.Module):
     def forward_hidden_layers(self, idx):
         """Return per-block hidden states at every position, shape (B, T, L, d)."""
         T = idx.size(1)
-        x = self.tok_emb(idx)
-        x = self.drop(x)
+        x = self._embed(idx)
         mask = torch.tril(torch.ones(T, T, device=idx.device)).bool()
         mask = mask.unsqueeze(0).unsqueeze(0)
         hidden = []
@@ -205,8 +217,7 @@ class HermitLM(nn.Module):
     def forward_with_hidden_layers(self, idx):
         """Return (logits, per-block hidden states) in a single pass."""
         T = idx.size(1)
-        x = self.tok_emb(idx)
-        x = self.drop(x)
+        x = self._embed(idx)
         mask = torch.tril(torch.ones(T, T, device=idx.device)).bool()
         mask = mask.unsqueeze(0).unsqueeze(0)
         hidden = []
@@ -260,6 +271,18 @@ class HermitLM(nn.Module):
     def param_summary(self):
         total = self.param_count()
         return f"HermitLM: {total:,} params ({total/1e6:.2f}M)"
+
+
+def load_model_from_checkpoint(path: str, map_location="cpu") -> tuple[HermitLM, dict]:
+    """Build the right architecture for a checkpoint, including legacy RoPE-less ones."""
+    checkpoint = torch.load(path, map_location=map_location, weights_only=True)
+    config = HermitConfig(**checkpoint["config"])
+    state = checkpoint["model_state_dict"]
+    if "pos_emb.weight" in state:
+        config.use_rope = False
+    model = HermitLM(config)
+    model.load_state_dict(state)
+    return model, checkpoint
 
 
 class ChatWithHidden(nn.Module):

@@ -23,3 +23,12 @@ Three stages:
 2. **RLHF** (`scripts/train_ppo.sh` → `hermitlm/training/ppo.py`): PPO fine-tunes the SFT checkpoint against a heuristic persona-consistency reward (`hermitlm/training/reward.py`). The reward scores crab-vocabulary use and terse in-character style. It penalizes repetition, shouting, and character breaks. A KL penalty against the frozen SFT model (the reference policy) keeps the tuned policy from drifting off-distribution. Training draws rollout prompts only from `data/train.jsonl` so `eval.jsonl` stays held out. PPO checkpoints land in `checkpoints/ppo/` and stay drop-in compatible with the inference, chat UI, and API code.
 
 3. **DPO** (`scripts/train_dpo.sh` → `hermitlm/training/dpo.py`): simpler preference-tuning alternative to PPO. It builds chosen/rejected pairs on-policy (4 candidates per prompt, best vs worst by `score_response`). A pair survives only if the score gap clears a margin filter. It optimizes against a frozen SFT reference. Checkpoints land in `checkpoints/dpo/`.
+
+4. **LoRA** (`scripts/run_lora_finetune.ps1` → `hermitlm/training/train_lora.py`): trains 253,440 low-rank adapter parameters on top of the frozen RoPE checkpoint. Base weights, probes and ONNX artifacts are never overwritten; the adapter lands in `checkpoints/lora_adapter.pt` (1,033,209 bytes). Progress is written to `eval_out/train_lora_status.json` and snapshotted every minute to `eval_out/lora_progress.log`.
+
+```bash
+powershell -ExecutionPolicy Bypass -File scripts/run_lora_finetune.ps1
+python -m hermitlm.training.train_lora --steps 800 --device xpu
+```
+
+The 800-step XPU run took 205 seconds and improved eval loss from 0.6608 (base) to 0.6594. See chapters 16–22 for the method and `tests/test_lora.py` for the invariants.

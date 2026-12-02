@@ -11,7 +11,7 @@ This is a chapter set that explains **how HermitLM is built, trained, tuned, exp
 | 3️⃣ **Annotated code** | Short quotes with `file:line` | Read the real implementation |
 | 4️⃣ **Diagram** | Mermaid | Watch data move through the system |
 
-Every chapter ends with a **Math and calculations** section. Chapter 15 collects every formula into one sheet.
+Every chapter ends with a **Math and calculations** section. Chapter 15 collects every formula into one sheet. Chapters 16–22 cover fine-tuning: full, LoRA, QLoRA, data, DPO and the choice between prompting and training.
 
 For shorter topic summaries, see the split [README index](../README.md) and the files under `docs/`.
 
@@ -37,6 +37,13 @@ For shorter topic summaries, see the split [README index](../README.md) and the 
 | **[13: Export and the browser](13_export_browser.md)** | ONNX, uint8 quantization, onnxruntime-web, SHA-256 cache keys |
 | **[14: Evaluation](14_evaluation.md)** | Perplexity, persona reward, tool triggers, ECE, bootstrap intervals |
 | **[15: Glossary and formula sheet](15_glossary_math.md)** | Every formula, hyperparameter, file and caveat in one place |
+| **[16: What is fine-tuning?](16_what_is_finetuning.md)** | Full, LoRA and QLoRA; why fine-tune at all |
+| **[17: LoRA explained](17_lora_explained.md)** | Low-rank updates, scaling, target modules, merge |
+| **[18: QLoRA explained](18_qlora_explained.md)** | 4-bit bases, memory math, why not on this XPU |
+| **[19: Data preparation](19_data_preparation.md)** | Chat templates, token IDs, right padding, masked loss |
+| **[20: Full fine-tuning](20_full_finetune.md)** | The SFT loop, AdamW, cosine decay, artifact rebuild |
+| **[21: DPO explained](21_dpo_explained.md)** | Preference pairs, frozen reference, the DPO loss |
+| **[22: Prompt vs fine-tune](22_prompt_vs_finetune.md)** | When to write a prompt and when to train |
 
 > Start at chapter 0 and read in order. Each chapter uses the vocabulary of the ones before it.
 
@@ -44,7 +51,7 @@ For shorter topic summaries, see the split [README index](../README.md) and the 
 
 ## The one-paragraph version
 
-A user message becomes token IDs (chapter 2). Each ID becomes a 320-number vector (chapter 3); RoPE rotates queries and keys by seat index inside attention (chapter 4). Six blocks of attention and SwiGLU mix those vectors (chapters 5–6). The last position produces 3,766 logits, and sampling picks one token at a time (chapter 9). In parallel, a frozen block-6 hidden state feeds tiny linear heads that classify intent and route tools (chapters 10–11). The whole 8.29M-parameter model is exported to ONNX, quantized from 38.2 MB to 9.9 MB, and runs in the browser (chapter 13).
+A user message becomes token IDs (chapter 2). Each ID becomes a 320-number vector (chapter 3); RoPE rotates queries and keys by seat index inside attention (chapter 4). Six blocks of attention and SwiGLU mix those vectors (chapters 5–6). The last position produces 3,766 logits, and sampling picks one token at a time (chapter 9). In parallel, a frozen block-6 hidden state feeds tiny linear heads that classify intent and route tools (chapters 10–11). The whole 8.29M-parameter model is exported to ONNX, quantized from 38.2 MB to 9.9 MB, and runs in the browser (chapter 13). A LoRA fine-tune trains only 253,440 extra numbers on top of the frozen base (chapters 16–22).
 
 ---
 
@@ -62,6 +69,8 @@ A user message becomes token IDs (chapter 2). Each ID becomes a 320-number vecto
 | Training rows | 95,000 train / 5,000 eval | `data/train.jsonl`, `data/eval.jsonl` |
 | Best checkpoint | step 27,200, eval loss 0.6608 | `checkpoints/best_model.pt` |
 | Web artifact | 9.9 MB quantized / 38.2 MB fp32 | `web/model.quant.onnx`, `web/model.onnx` |
+| LoRA parameters | 253,440 (`r = 8`) | `hermitlm/training/lora.py`, `hermitlm/training/train_lora.py` |
+| LoRA adapter | `checkpoints/lora_adapter.pt` | Base checkpoint and probes stay untouched |
 
 ---
 

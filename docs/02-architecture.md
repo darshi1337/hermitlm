@@ -14,6 +14,7 @@
 | LM head | Weight-tied with token embeddings |
 | Dropout | 0.1 (disabled during probe fitting) |
 | Web artifact | uint8 dynamic quantization (~9.9 MB vs 38.2 MB fp32) |
+| LoRA fine-tuning | 253,440 trainable adapter params (`r=8`); base stays frozen |
 
 Small causal transformer. Rotary positions, standard attention, LayerNorm, weight tying, and a compact SwiGLU feed-forward block.
 
@@ -37,3 +38,16 @@ The raw checkpoint `state_dict` sums to 9,491,846 because it stores `lm_head.wei
 time; weight tying removes that duplicate 1,205,120-parameter matrix. RoPE adds no trainable
 parameters: its cosine and sine tables are non-persistent buffers, rebuilt from the config at
 load time.
+
+### Fine-tuning parameters
+
+`hermitlm/training/lora.py` adds rank-8 adapters to attention QKV/output and FFN w1/w2/w3 in all
+six blocks:
+
+| Component | Calculation | Parameters |
+| --- | --- | --- |
+| Per block | `8 × (320 + 960 + 320 + 320 + 320 + 800 + 320 + 800 + 800 + 320)` | 42,240 |
+| Six blocks | `6 × 42,240` | 253,440 |
+
+That is 3.06% of the base model. Adapters are saved separately in `checkpoints/lora_adapter.pt`;
+merging is done in a copy so hash-pinned probes stay valid.

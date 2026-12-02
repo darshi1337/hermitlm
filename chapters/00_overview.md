@@ -70,6 +70,14 @@ This textbook follows the code as it exists in the repository today.
 | PPO and DPO | [12](12_rlhf.md) | Persona reward, clipped objectives, preference pairs |
 | ONNX and quantization | [13](13_export_browser.md) | 38.2 MB → 9.9 MB and browser inference |
 | Evaluation | [14](14_evaluation.md) | Perplexity 1.931, reward, calibration metrics |
+| Glossary and formulas | [15](15_glossary_math.md) | Every formula in one sheet |
+| Fine-tuning basics | [16](16_what_is_finetuning.md) | Full, LoRA and QLoRA compared |
+| LoRA internals | [17](17_lora_explained.md) | Low-rank updates, scaling and merge |
+| QLoRA | [18](18_qlora_explained.md) | 4-bit bases and memory math |
+| Fine-tuning data | [19](19_data_preparation.md) | Chat templates, padding and masked loss |
+| Full fine-tuning | [20](20_full_finetune.md) | When to move every parameter |
+| DPO | [21](21_dpo_explained.md) | Preference pairs without RL |
+| Prompt vs fine-tune | [22](22_prompt_vs_finetune.md) | Choosing the cheapest fix |
 
 ---
 

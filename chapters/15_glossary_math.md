@@ -276,6 +276,20 @@ $$ \Large \text{paired CI} = \text{bootstrap distribution of }(\text{stat}_b-\te
 
 ---
 
+### Chapters 16–22 — Fine-tuning
+
+$$ \Large \Delta W = BA $$
+
+$$ \Large h = Wx + \frac{\alpha}{r}BAx $$
+
+$$ \Large P_{\text{LoRA}} = r\sum_{\ell}(in_\ell + out_\ell) = 253{,}440 $$
+
+$$ \Large \text{LoRA share} = \frac{253{,}440}{8{,}286{,}726} = 3.06\% $$
+
+$$ \Large \mathcal{L}_{\text{DPO}} = -\log\sigma\left(\beta\,(r_\pi - r_{\text{ref}})\right) $$
+
+---
+
 ## 3. Parameter breakdown
 
 | Component | Calculation | Parameters |
@@ -397,7 +411,7 @@ from hermitlm.config import HermitConfig
 from hermitlm.training.model import HermitLM
 c = HermitConfig(); c.vocab_size = 3766
 m = HermitLM(c)
-print(m.param_count())   # 8453120
+print(m.param_count())   # 8286726
 PY
 
 # dataset sizes
@@ -427,4 +441,4 @@ ruff check .
 
 ---
 
-**You have reached the end.** Start at [Chapter 0](00_overview.md) if you want the tour again, or open the code with the file map above.
+**Next:** [Chapter 16 — What is fine-tuning?](16_what_is_finetuning.md) begins the fine-tuning section. Start at [Chapter 0](00_overview.md) if you want the tour again.

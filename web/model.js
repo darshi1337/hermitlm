@@ -6,14 +6,35 @@
 // automatically invalidates the old model without a manual version bump.
 const DEFAULT_ASSET_VERSION = "v2";
 
-export async function fetchAssetVersion() {
+export async function fetchAssetVersion(modelKey = "rope") {
   try {
     const res = await fetch("./asset-manifest.json", { cache: "no-store" });
     if (!res.ok) return DEFAULT_ASSET_VERSION;
     const manifest = await res.json();
-    return (manifest["model.quant.onnx"] || {}).sha256 || DEFAULT_ASSET_VERSION;
+    const key = modelKey && modelKey !== "rope" ? `model-${modelKey}.quant.onnx` : "model.quant.onnx";
+    return (manifest[key] || {}).sha256 || (manifest["model.quant.onnx"] || {}).sha256 || DEFAULT_ASSET_VERSION;
   } catch (e) {
     return DEFAULT_ASSET_VERSION;
+  }
+}
+
+const FALLBACK_MODELS = {
+  default: "rope",
+  models: {
+    legacy: { label: "legacy · absolute positions", onnx: "model-legacy.quant.onnx", probe: "probe-legacy.json" },
+    rope: { label: "RoPE · current", onnx: "model.quant.onnx", probe: "probe.json" },
+    lora: { label: "RoPE + LoRA", onnx: "model-lora.quant.onnx", probe: "probe-lora.json" },
+  },
+};
+
+export async function fetchModels() {
+  try {
+    const res = await fetch("./models.json", { cache: "no-store" });
+    if (!res.ok) return FALLBACK_MODELS;
+    const catalog = await res.json();
+    return catalog.models ? catalog : FALLBACK_MODELS;
+  } catch (e) {
+    return FALLBACK_MODELS;
   }
 }
 

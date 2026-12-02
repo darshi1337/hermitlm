@@ -266,6 +266,13 @@
           <div class="controls-grid">
             <label>temp <input id="temp" type="number" value="0.6" step="0.1" min="0.1" max="2"></label>
             <label>topK <input id="topk" type="number" value="20" step="1" min="0" max="200"></label>
+            <label>model
+              <select id="model-select">
+                <option value="legacy">legacy · absolute positions</option>
+                <option value="rope" selected>RoPE · current</option>
+                <option value="lora">RoPE + LoRA</option>
+              </select>
+            </label>
             <label>persona
               <select id="persona">
                 <option value="">normal</option>
@@ -286,7 +293,7 @@
 
 <script type="module">
 import { BPETokenizer } from "./tokenizer.js";
-import { HermitModel, fetchAssetVersion } from "./model.js";
+import { HermitModel, fetchAssetVersion, fetchModels } from "./model.js";
 import { classifyIntent, classifyFine } from "./intent.js";
 import { localMath } from "./math.js";
 
@@ -562,6 +569,8 @@ function addBubble(role, text, opts = {}) {
 }
 
 let tokenizer, model, probe = null;
+let modelKey = "rope";
+let modelCatalog = null;
 
 // onnxruntime ships vendored (no CDN dependency). If the vendor copy is
 // missing, fall back to the CDN before giving up.
@@ -581,34 +590,56 @@ function setStatus(text, kind = "") {
   status.className = "pill" + (kind ? " " + kind : "");
 }
 
+async function loadVariant(key, { busy = true } = {}) {
+  if (!modelCatalog) modelCatalog = await fetchModels();
+  const variant = modelCatalog.models[key] || modelCatalog.models[modelCatalog.default] || modelCatalog.models.rope;
+  modelKey = key;
+
+  if (busy) {
+    input.disabled = true;
+    sendBtn.disabled = true;
+  }
+  setStatus(`${variant.label}…`, "loading");
+
+  const version = await fetchAssetVersion(key);
+  const onProgress = (msg) => setStatus(msg, "loading");
+  try {
+    model = await HermitModel.load(`./${variant.onnx}?v=${version}`, { version, onProgress });
+  } catch (e) {
+    const fp32 = variant.onnx.replace(".quant.onnx", ".onnx");
+    model = await HermitModel.load(`./${fp32}?v=${version}`, { version, onProgress });
+  }
+
+  setStatus("probe…", "loading");
+  probe = null;
+  try {
+    const res = await fetch(`./${variant.probe}?v=${version}`, { cache: "no-store" });
+    if (res.ok) probe = await res.json();
+  } catch (e) { console.warn("probe unavailable", e); }
+
+  if (busy) {
+    input.disabled = false;
+    sendBtn.disabled = false;
+    input.placeholder = "Say something to the crab…";
+  }
+  setStatus(`live · ${variant.label} · in-browser`);
+  return variant;
+}
+
 async function init() {
-  const t0 = performance.now();
-  const secs = () => `${((performance.now() - t0) / 1000).toFixed(0)}s`;
   try {
     setStatus("runtime…", "loading");
     await ensureOrt();
+    modelCatalog = await fetchModels();
+    const requested = new URLSearchParams(location.search).get("model");
+    const initial = modelCatalog.models[requested] ? requested : (modelCatalog.default || "rope");
+    document.getElementById("model-select").value = initial;
+
     const version = await fetchAssetVersion();
     setStatus("tokenizer…", "loading");
-    [tokenizer, model] = await Promise.all([
-      BPETokenizer.load(`./tokenizer.json?v=${version}`),
-      HermitModel.load("./model.quant.onnx", {
-        version,
-        onProgress: (msg) => setStatus(msg, "loading"),
-      }).catch(() =>
-        HermitModel.load("./model.onnx", {
-          version,
-          onProgress: (msg) => setStatus(msg, "loading"),
-        })
-      ),
-    ]);
+    tokenizer = await BPETokenizer.load(`./tokenizer.json?v=${version}`);
+    await loadVariant(initial, { busy: false });
 
-    setStatus("probe…", "loading");
-    try {
-      const res = await fetch(`./probe.json?v=${version}`, { cache: "no-store" });
-      if (res.ok) probe = await res.json();
-    } catch (e) { console.warn("probe unavailable", e); }
-
-    setStatus(`live · in-browser · loaded in ${secs()}`);
     input.disabled = false;
     sendBtn.disabled = false;
     input.placeholder = "Say something to the crab…";
@@ -618,6 +649,15 @@ async function init() {
     setStatus("failed to load — click to retry", "error");
   }
 }
+
+document.getElementById("model-select").addEventListener("change", async (e) => {
+  try {
+    await loadVariant(e.target.value);
+  } catch (err) {
+    console.error(err);
+    setStatus("model switch failed — pick another", "error");
+  }
+});
 status.addEventListener("click", () => {
   if (status.classList.contains("error")) location.reload();
 });

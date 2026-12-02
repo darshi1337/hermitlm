@@ -1,0 +1,20 @@
+{
+  "default": "rope",
+  "models": {
+    "legacy": {
+      "label": "legacy · absolute positions",
+      "onnx": "model-legacy.quant.onnx",
+      "probe": "probe-legacy.json"
+    },
+    "rope": {
+      "label": "RoPE · current",
+      "onnx": "model-rope.quant.onnx",
+      "probe": "probe-rope.json"
+    },
+    "lora": {
+      "label": "RoPE + LoRA",
+      "onnx": "model-lora.quant.onnx",
+      "probe": "probe-lora.json"
+    }
+  }
+}

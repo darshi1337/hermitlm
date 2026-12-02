@@ -14,6 +14,7 @@ checkpoints/*
 !checkpoints/config.json
 !checkpoints/decision_probe.pt
 !checkpoints/decision_tool_probe.pt
+!checkpoints/lora_adapter.pt
 # intermediate / optional-stage checkpoints
 checkpoints/step_*.pt
 checkpoints/final_model.pt

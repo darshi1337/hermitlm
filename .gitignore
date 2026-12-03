@@ -20,6 +20,14 @@ checkpoints/*
 !checkpoints/lora_decision_tool_probe.pt
 !checkpoints/qlora_decision_probe.pt
 !checkpoints/qlora_decision_tool_probe.pt
+!checkpoints/ppo_final.pt
+!checkpoints/dpo_final.pt
+!checkpoints/lora_ppo_final.pt
+!checkpoints/lora_dpo_final.pt
+!checkpoints/qlora_ppo_final.pt
+!checkpoints/qlora_dpo_final.pt
+!checkpoints/*_decision_probe.pt
+!checkpoints/*_decision_tool_probe.pt
 !checkpoints/legacy_absolute/
 !checkpoints/legacy_absolute/*
 # intermediate / optional-stage checkpoints

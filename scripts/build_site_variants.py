@@ -9,6 +9,7 @@ VARIANTS = (
     ("legacy", "checkpoints/legacy_absolute/best_model.pt", "checkpoints/legacy_absolute/decision_probe.pt"),
     ("rope", "checkpoints/best_model.pt", "checkpoints/decision_probe.pt"),
     ("lora", "checkpoints/lora_merged_model.pt", "checkpoints/lora_decision_probe.pt"),
+    ("qlora", "checkpoints/qlora_merged_model.pt", "checkpoints/qlora_decision_probe.pt"),
 )
 
 
@@ -25,6 +26,11 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
 
     run([sys.executable, "scripts/merge_lora_checkpoint.py"])
+    run([
+        sys.executable, "scripts/merge_lora_checkpoint.py",
+        "--adapter", "checkpoints/qlora_adapter.pt",
+        "--out", "checkpoints/qlora_merged_model.pt",
+    ])
 
     for name, checkpoint, probe in VARIANTS:
         fp32 = out / f"model-{name}.onnx"

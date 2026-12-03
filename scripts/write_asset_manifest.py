@@ -24,7 +24,8 @@ def write_manifest(output_dir: str = "web") -> dict:
     files = [
         "model.quant.onnx", "probe.json", "tokenizer.json",
         "model-legacy.quant.onnx", "model-rope.quant.onnx", "model-lora.quant.onnx",
-        "probe-legacy.json", "probe-rope.json", "probe-lora.json",
+        "model-qlora.quant.onnx",
+        "probe-legacy.json", "probe-rope.json", "probe-lora.json", "probe-qlora.json",
     ]
     manifest = {
         name: {"sha256": _sha256(out / name), "bytes": (out / name).stat().st_size}

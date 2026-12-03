@@ -24,6 +24,7 @@ const FALLBACK_MODELS = {
     legacy: { label: "legacy · absolute positions", onnx: "model-legacy.quant.onnx", probe: "probe-legacy.json" },
     rope: { label: "RoPE · current", onnx: "model.quant.onnx", probe: "probe.json" },
     lora: { label: "RoPE + LoRA", onnx: "model-lora.quant.onnx", probe: "probe-lora.json" },
+    qlora: { label: "RoPE + QLoRA", onnx: "model-qlora.quant.onnx", probe: "probe-qlora.json" },
   },
 };
 

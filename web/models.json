@@ -15,6 +15,11 @@
       "label": "RoPE + LoRA",
       "onnx": "model-lora.quant.onnx",
       "probe": "probe-lora.json"
+    },
+    "qlora": {
+      "label": "RoPE + QLoRA",
+      "onnx": "model-qlora.quant.onnx",
+      "probe": "probe-qlora.json"
     }
   }
 }

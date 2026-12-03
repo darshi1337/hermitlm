@@ -18,6 +18,8 @@ checkpoints/*
 !checkpoints/qlora_adapter.pt
 !checkpoints/lora_decision_probe.pt
 !checkpoints/lora_decision_tool_probe.pt
+!checkpoints/qlora_decision_probe.pt
+!checkpoints/qlora_decision_tool_probe.pt
 !checkpoints/legacy_absolute/
 !checkpoints/legacy_absolute/*
 # intermediate / optional-stage checkpoints

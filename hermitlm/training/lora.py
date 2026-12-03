@@ -78,6 +78,11 @@ class LoRALinear(nn.Module):
             return self.base.weight
         return self.base.weight + (self.lora_B @ self.lora_A) * self.scaling
 
+    def to_linear(self) -> nn.Linear:
+        """Return a plain Linear with the adapter folded in."""
+        self.merge()
+        return self.base
+
 
 def _parent(path: str, module: nn.Module) -> tuple[nn.Module, str]:
     if "." in path:
@@ -116,6 +121,7 @@ def apply_lora(model: nn.Module, config: LoRAConfig | None = None, **kwargs) -> 
 
     model.lora_config = config
     model.lora_paths = paths
+    model.adapter_type = "lora"
     return model
 
 
@@ -134,15 +140,15 @@ def merge_lora(model: nn.Module) -> nn.Module:
     """Fold adapters into the base weights and restore plain ``Linear`` layers."""
     for path, layer in list(model.named_modules()):
         if isinstance(layer, LoRALinear):
-            layer.merge()
             parent, leaf = _parent(path, model)
-            setattr(parent, leaf, layer.base)
+            setattr(parent, leaf, layer.to_linear())
 
     for param in model.parameters():
         param.requires_grad_(True)
 
     model.lora_config = None
     model.lora_paths = []
+    model.adapter_type = "merged"
     return model
 
 
@@ -162,6 +168,7 @@ def save_adapter(model: nn.Module, path: str, **metadata) -> dict:
 
     payload = {
         "config": asdict(config),
+        "adapter_type": getattr(model, "adapter_type", "lora"),
         "adapters": adapters,
         "targets": list(model.lora_paths),
         **metadata,
@@ -173,8 +180,14 @@ def save_adapter(model: nn.Module, path: str, **metadata) -> dict:
 def load_adapter(model: nn.Module, path: str, strict: bool = True) -> nn.Module:
     """Load adapters saved by :func:`save_adapter` into a fresh base model."""
     payload = torch.load(path, map_location="cpu", weights_only=True)
-    config = LoRAConfig(**payload["config"])
-    apply_lora(model, config)
+    adapter_type = payload.get("adapter_type", "lora")
+    if adapter_type == "qlora":
+        from hermitlm.training.qlora import QLoRAConfig, apply_qlora
+
+        apply_qlora(model, QLoRAConfig(**payload["config"]))
+    else:
+        config = LoRAConfig(**payload["config"])
+        apply_lora(model, config)
 
     adapters = payload["adapters"]
     expected = set(model.lora_paths)

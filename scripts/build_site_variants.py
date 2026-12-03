@@ -10,6 +10,12 @@ VARIANTS = (
     ("rope", "checkpoints/best_model.pt", "checkpoints/decision_probe.pt"),
     ("lora", "checkpoints/lora_merged_model.pt", "checkpoints/lora_decision_probe.pt"),
     ("qlora", "checkpoints/qlora_merged_model.pt", "checkpoints/qlora_decision_probe.pt"),
+    ("ppo", "checkpoints/ppo_final.pt", "checkpoints/ppo_decision_probe.pt"),
+    ("dpo", "checkpoints/dpo_final.pt", "checkpoints/dpo_decision_probe.pt"),
+    ("lora_ppo", "checkpoints/lora_ppo_final.pt", "checkpoints/lora_ppo_decision_probe.pt"),
+    ("lora_dpo", "checkpoints/lora_dpo_final.pt", "checkpoints/lora_dpo_decision_probe.pt"),
+    ("qlora_ppo", "checkpoints/qlora_ppo_final.pt", "checkpoints/qlora_ppo_decision_probe.pt"),
+    ("qlora_dpo", "checkpoints/qlora_dpo_final.pt", "checkpoints/qlora_dpo_decision_probe.pt"),
 )
 
 

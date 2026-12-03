@@ -10,7 +10,10 @@ import numpy as np
 import onnxruntime as ort
 from tokenizers import Tokenizer
 
-VARIANTS = ("legacy", "rope", "lora", "qlora")
+VARIANTS = (
+    "legacy", "rope", "lora", "qlora",
+    "ppo", "dpo", "lora_ppo", "lora_dpo", "qlora_ppo", "qlora_dpo",
+)
 PROMPT = "<|im_start|>user\nhello crab<|im_end|>\n<|im_start|>assistant\n"
 
 

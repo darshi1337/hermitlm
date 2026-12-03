@@ -43,12 +43,19 @@ Adapters are separate files; the base checkpoint and probes are unchanged.
 
 ## Shipped variants
 
+All ten share the 3,766-token vocabulary. `legacy` uses learned positions; the others use RoPE.
+`lora`/`qlora` add adapters, `ppo` uses a reward scorecard, `dpo` uses preference pairs, and the
+compound names apply both.
+
 | Variant | Parameters | Eval loss | Files |
 |---|---:|---:|---|
-| legacy · learned positions | 8,450,566 | 0.6601 | `legacy/best_model.pt`, `legacy/*probe.pt` |
-| RoPE base | 8,286,726 | 0.6608 | `best_model.pt`, `decision_probe.pt` |
-| RoPE + LoRA | 8,286,726 (merged) | 0.6594 | `lora_adapter.pt`, `lora_merged_model.pt` |
-| RoPE + QLoRA | 8,286,726 (merged) | 0.6599 | `qlora_adapter.pt`, `qlora_merged_model.pt` |
+| legacy | 8,450,566 | 0.6601 | `legacy/best_model.pt` |
+| rope | 8,286,726 | 0.6608 | `best_model.pt` |
+| lora | 8,286,726 | 0.6594 | `lora_adapter.pt`, `lora_merged_model.pt` |
+| qlora | 8,286,726 | 0.6599 | `qlora_adapter.pt`, `qlora_merged_model.pt` |
+| ppo / dpo | 8,286,726 | see benchmark table | `ppo_final.pt`, `dpo_final.pt` |
+| lora_ppo / lora_dpo | 8,286,726 | see benchmark table | `lora_ppo_final.pt`, `lora_dpo_final.pt` |
+| qlora_ppo / qlora_dpo | 8,286,726 | see benchmark table | `qlora_ppo_final.pt`, `qlora_dpo_final.pt` |
 
 ## Files
 
@@ -145,6 +152,13 @@ def main():
         "web/probe-lora.json": "probe-lora.json",
         "web/probe-qlora.json": "probe-qlora.json",
     }
+    for variant in ("ppo", "dpo", "lora_ppo", "lora_dpo", "qlora_ppo", "qlora_dpo"):
+        files[f"checkpoints/{variant}_final.pt"] = f"{variant}_final.pt"
+        files[f"checkpoints/{variant}_decision_probe.pt"] = f"{variant}_decision_probe.pt"
+        files[f"checkpoints/{variant}_decision_tool_probe.pt"] = f"{variant}_decision_tool_probe.pt"
+        files[f"web/model-{variant}.quant.onnx"] = f"model-{variant}.quant.onnx"
+        files[f"web/probe-{variant}.json"] = f"probe-{variant}.json"
+
     missing = [f for f in files if not os.path.isfile(f)]
     if missing:
         print("Missing files:", ", ".join(missing))

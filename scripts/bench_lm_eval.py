@@ -24,6 +24,12 @@ VARIANTS = {
     "rope": "checkpoints/best_model.pt",
     "lora": "checkpoints/best_model.pt",
     "qlora": "checkpoints/best_model.pt",
+    "ppo": "checkpoints/ppo_final.pt",
+    "dpo": "checkpoints/dpo_final.pt",
+    "lora_ppo": "checkpoints/lora_ppo_final.pt",
+    "lora_dpo": "checkpoints/lora_dpo_final.pt",
+    "qlora_ppo": "checkpoints/qlora_ppo_final.pt",
+    "qlora_dpo": "checkpoints/qlora_dpo_final.pt",
 }
 ADAPTERS = {
     "lora": "checkpoints/lora_adapter.pt",

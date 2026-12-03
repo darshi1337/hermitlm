@@ -25,6 +25,12 @@ const FALLBACK_MODELS = {
     rope: { label: "RoPE · current", onnx: "model.quant.onnx", probe: "probe.json" },
     lora: { label: "RoPE + LoRA", onnx: "model-lora.quant.onnx", probe: "probe-lora.json" },
     qlora: { label: "RoPE + QLoRA", onnx: "model-qlora.quant.onnx", probe: "probe-qlora.json" },
+    ppo: { label: "RoPE + PPO", onnx: "model-ppo.quant.onnx", probe: "probe-ppo.json" },
+    dpo: { label: "RoPE + DPO", onnx: "model-dpo.quant.onnx", probe: "probe-dpo.json" },
+    lora_ppo: { label: "LoRA + PPO", onnx: "model-lora_ppo.quant.onnx", probe: "probe-lora_ppo.json" },
+    lora_dpo: { label: "LoRA + DPO", onnx: "model-lora_dpo.quant.onnx", probe: "probe-lora_dpo.json" },
+    qlora_ppo: { label: "QLoRA + PPO", onnx: "model-qlora_ppo.quant.onnx", probe: "probe-qlora_ppo.json" },
+    qlora_dpo: { label: "QLoRA + DPO", onnx: "model-qlora_dpo.quant.onnx", probe: "probe-qlora_dpo.json" },
   },
 };
 

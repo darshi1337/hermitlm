@@ -1,20 +1,26 @@
 # Website
 
-The chat UI in `web/` runs the model entirely client-side and can switch between four exported
+The chat UI in `web/` runs the model entirely client-side and can switch between ten exported
 variants from the Settings panel:
 
 | Model | Checkpoint | ONNX artifact | Probe |
 |---|---|---|---|
 | legacy · absolute positions | `checkpoints/legacy_absolute/best_model.pt` | `model-legacy.quant.onnx` | `probe-legacy.json` |
 | RoPE · current | `checkpoints/best_model.pt` | `model-rope.quant.onnx` | `probe-rope.json` |
-| RoPE + LoRA | `checkpoints/lora_merged_model.pt` (built from `lora_adapter.pt`) | `model-lora.quant.onnx` | `probe-lora.json` |
-| RoPE + QLoRA | `checkpoints/qlora_merged_model.pt` (built from `qlora_adapter.pt`) | `model-qlora.quant.onnx` | `probe-qlora.json` |
+| RoPE + LoRA | `checkpoints/lora_merged_model.pt` | `model-lora.quant.onnx` | `probe-lora.json` |
+| RoPE + QLoRA | `checkpoints/qlora_merged_model.pt` | `model-qlora.quant.onnx` | `probe-qlora.json` |
+| RoPE + PPO | `checkpoints/ppo_final.pt` | `model-ppo.quant.onnx` | `probe-ppo.json` |
+| RoPE + DPO | `checkpoints/dpo_final.pt` | `model-dpo.quant.onnx` | `probe-dpo.json` |
+| LoRA + PPO | `checkpoints/lora_ppo_final.pt` | `model-lora_ppo.quant.onnx` | `probe-lora_ppo.json` |
+| LoRA + DPO | `checkpoints/lora_dpo_final.pt` | `model-lora_dpo.quant.onnx` | `probe-lora_dpo.json` |
+| QLoRA + PPO | `checkpoints/qlora_ppo_final.pt` | `model-qlora_ppo.quant.onnx` | `probe-qlora_ppo.json` |
+| QLoRA + DPO | `checkpoints/qlora_dpo_final.pt` | `model-qlora_dpo.quant.onnx` | `probe-qlora_dpo.json` |
 
-`scripts/build_site_variants.py` exports and quantizes all four and writes `web/asset-manifest.json`
+`scripts/build_site_variants.py` exports and quantizes all ten and writes `web/asset-manifest.json`
 plus a variant-specific probe JSON for each. `web/models.json` lists the labels and file names; the
 page reads it on startup, or falls back to the old single-model files if it is missing. A `?model=`
 URL parameter selects a variant on load. The fp32 exports are dropped from the Pages artifact
-(deploy.yml), so only the four ~9.9 MB quantized graphs ship.
+(deploy.yml), so only the ten ~9.9 MB quantized graphs ship.
 
 The page uses onnxruntime-web plus a from-scratch byte-level BPE tokenizer. `export_onnx.py`
 copies `data/tokenizer.json` into `web/tokenizer.json` for the browser. The page generates

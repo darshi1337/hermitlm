@@ -64,7 +64,8 @@ A user message becomes token IDs (chapter 2). Each ID becomes a 320-number vecto
 | Maximum sequence | 512 tokens | `checkpoints/config.json:4` |
 | Training rows | 95,000 train / 5,000 eval | `data/train.jsonl`, `data/eval.jsonl` |
 | Best checkpoint | step 27,200, eval loss 0.6608 | `checkpoints/best_model.pt` |
-| Web artifact | 9.9 MB quantized / 38.2 MB fp32 per variant | `web/model-legacy.quant.onnx`, `web/model-rope.quant.onnx`, `web/model-lora.quant.onnx`, `web/model-qlora.quant.onnx` |
+| Web artifact | 9.9 MB quantized / 38.2 MB fp32 per variant | `web/model-*.quant.onnx` (ten variants) |
+| Fine-tuning finals | 10 shipped variants | `checkpoints/*_final.pt`, adapters, probes |
 | LoRA parameters | 253,440 (`r = 8`) | `hermitlm/training/lora.py`, `hermitlm/training/train_lora.py` |
 | LoRA adapter | `checkpoints/lora_adapter.pt` | Base checkpoint and probes stay untouched |
 | QLoRA adapter | `checkpoints/qlora_adapter.pt` | NF4-style 4-bit base, same 253,440 adapters |

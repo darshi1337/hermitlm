@@ -29,29 +29,30 @@ A ~8.29M parameter causal transformer with RoPE that talks like a tiny crab in a
 
 ## Shipped models
 
-All four variants share the 3,766-token BPE vocabulary and 512-token window. Eval loss is measured on `data/eval.jsonl` at the checkpoint's own best step.
+All ten variants share the 3,766-token BPE vocabulary and 512-token window. PPO variants used 20 CPU iterations; DPO variants used 200 steps. All have their own fitted intent/tool probes and quantized ONNX graph.
 
-| Model | Position scheme | Parameters | Eval loss | Artifacts | Where shipped |
+| Model | Family | lm-eval mean | Decode tok/s | Artifact | Where shipped |
 |---|---|---:|---:|---|---|
-| **Legacy** | Learned `pos_emb` (512×320) | 8,450,566 | 0.6601 | `checkpoints/legacy_absolute/best_model.pt` + probes | Browser option "legacy · absolute positions" |
-| **RoPE base** | Rotary Q/K, no learned table | 8,286,726 | 0.6608 | `checkpoints/best_model.pt` + probes | Browser default; Hugging Face |
-| **RoPE + LoRA** | RoPE + rank-8 low-rank adapters | 8,286,726 (merged) | 0.6594 | `checkpoints/lora_adapter.pt` (253,440 trainable) + `lora_merged_model.pt` + probes | Browser option; Hugging Face adapter |
-| **RoPE + QLoRA** | RoPE + NF4-style 4-bit frozen base | 8,286,726 (merged) | 0.6599 | `checkpoints/qlora_adapter.pt` (253,440 trainable; ~7.2 MB quantized base) + `qlora_merged_model.pt` + probes | Browser option; Hugging Face adapter |
-
-The browser exports a quantized ONNX graph and a separately fitted intent/tool probe for each variant; switching models reloads both. PPO/DPO checkpoints are optional demos and are not shipped.
+| **Legacy** | learned positions | **0.395** | **652** | `checkpoints/legacy_absolute/best_model.pt` | Browser + HF |
+| **RoPE base** | rotary Q/K | 0.386 | 471 | `checkpoints/best_model.pt` | Browser default + HF |
+| **RoPE + LoRA** | rank-8 adapter | 0.388 | 500 | `checkpoints/lora_adapter.pt`, `lora_merged_model.pt` | Browser + HF |
+| **RoPE + QLoRA** | NF4-style 4-bit base | 0.386 | 489 | `checkpoints/qlora_adapter.pt`, `qlora_merged_model.pt` | Browser + HF |
+| **RoPE + PPO** | scorecard preference | 0.391 | 445 | `checkpoints/ppo_final.pt` | Browser + HF |
+| **RoPE + DPO** | preference pairs | 0.393 | 501 | `checkpoints/dpo_final.pt` | Browser + HF |
+| **LoRA + PPO** | adapter + scorecard | 0.386 | 472 | `checkpoints/lora_ppo_final.pt` | Browser + HF |
+| **LoRA + DPO** | adapter + pairs | 0.383 | 208 | `checkpoints/lora_dpo_final.pt` | Browser + HF |
+| **QLoRA + PPO** | 4-bit + scorecard | 0.385 | 453 | `checkpoints/qlora_ppo_final.pt` | Browser + HF |
+| **QLoRA + DPO** | 4-bit + pairs | 0.389 | 283 | `checkpoints/qlora_dpo_final.pt` | Browser + HF |
 
 ### Benchmarks
 
-Measured with `lm-evaluation-harness` 0.4.13 through the HermitLM adapter in `scripts/bench_lm_eval.py` (200 samples per task, CPU, `pip install -r requirements-bench.txt`), and with onnxruntime CPU timing in `scripts/bench_speed.py` (11-token prompt, 32 greedy tokens).
+Measured with `lm-evaluation-harness` 0.4.13 through `scripts/bench_lm_eval.py` (ARC-easy, HellaSwag, PIQA, WinoGrande; 200 samples/task; CPU) and onnxruntime CPU timing via `scripts/bench_speed.py` (11-token prompt, 32 greedy tokens). Install the optional dependency with `pip install -r requirements-bench.txt`.
 
-| Model | ARC-easy | HellaSwag | PIQA | WinoGrande | Mean | Load | Decode tok/s |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Legacy | 0.300 | 0.285 | 0.485 | 0.510 | **0.395** | 0.101 s | **595** |
-| RoPE base | 0.280 | 0.285 | 0.510 | 0.470 | 0.386 | 0.085 s | 534 |
-| RoPE + LoRA | 0.285 | 0.280 | **0.515** | 0.470 | 0.388 | 0.087 s | 454 |
-| RoPE + QLoRA | 0.270 | **0.295** | 0.510 | 0.470 | 0.386 | 0.097 s | 530 |
+![lm-eval accuracy across all ten models](assets/benchmark-quality.png)
 
-All four are near chance on general tasks — expected for an 8M model trained on narrow crab chat. Standard error is about ±0.03 per task, so the quality differences are within noise; the legacy checkpoint's slightly higher mean is not a reliable win. Speed differences are also small. Raw reports: `eval_out/lm_eval_benchmarks.json` and `eval_out/speed_benchmarks.json`.
+![ONNX load time and decode throughput](assets/benchmark-speed.png)
+
+All ten sit near chance on general tasks — expected for an 8M model trained on narrow crab chat. Per-task standard error is about ±0.03, so quality differences are within noise; the legacy checkpoint's slightly higher mean is not a reliable win. Raw reports: `eval_out/lm_eval_benchmarks.json` and `eval_out/speed_benchmarks.json`.
 
 ## Documentation
 

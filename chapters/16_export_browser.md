@@ -14,11 +14,11 @@ PyTorch is a big workshop full of tools. A browser is a small backpack. To fit t
 
 The result is 9,882,076 bytes instead of 38,232,813 bytes. The model still speaks crab.
 
-The site now exports three variants, not one. `scripts/build_site_variants.py` calls
-`export_onnx.py --name model-<variant>` for `legacy`, `rope` and `lora`, quantizes each graph, and
-exports a matching `probe-<variant>.json`. The legacy checkpoint needs `config.use_rope = False` so
-its learned `pos_emb` is restored; the LoRA variant is built by merging `lora_adapter.pt` into a
-copy of the RoPE checkpoint. `web/models.json` tells the settings dropdown which files to load, and
+The site now exports four variants, not one. `scripts/build_site_variants.py` calls
+`export_onnx.py --name model-<variant>` for `legacy`, `rope`, `lora` and `qlora`, quantizes each graph,
+and exports a matching `probe-<variant>.json`. The legacy checkpoint needs `config.use_rope = False` so
+its learned `pos_emb` is restored; the LoRA and QLoRA variants are built by merging their adapters into
+copies of the RoPE checkpoint. `web/models.json` tells the settings dropdown which files to load, and
 `web/asset-manifest.json` carries a SHA-256 for each quantized graph so switching models cannot mix
 cached weights with the wrong probe.
 

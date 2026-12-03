@@ -36,14 +36,30 @@ Eval: perplexity 1.931, persona reward ~0.46 (sampling varies). On generated eva
 7-way probe scores 0.5303 and the 21-way head 0.3939 — the honest generalization gap. The
 tool-routing probe scores 0.7500 on 80 hand-authored queries.
 
-Fine-tuning: a short LoRA run (800 steps on Intel Arc XPU) trained 253,440 adapter parameters on
-top of the frozen base. It improved eval loss from 0.6608 to 0.6594 (best at step 700). The
-adapter is a separate file; the base checkpoint, probes and browser artifacts are unchanged.
+Fine-tuning: LoRA (800 steps) and QLoRA (400 steps) each trained 253,440 adapter parameters on top
+of the frozen base on the Intel Arc XPU. Eval loss went 0.6608 → 0.6594 (LoRA, step 700) and
+0.6610 → 0.6599 (QLoRA, step 300). QLoRA keeps the frozen base in NF4-style 4-bit form (~7.2 MB).
+Adapters are separate files; the base checkpoint and probes are unchanged.
+
+## Shipped variants
+
+| Variant | Parameters | Eval loss | Files |
+|---|---:|---:|---|
+| legacy · learned positions | 8,450,566 | 0.6601 | `legacy/best_model.pt`, `legacy/*probe.pt` |
+| RoPE base | 8,286,726 | 0.6608 | `best_model.pt`, `decision_probe.pt` |
+| RoPE + LoRA | 8,286,726 (merged) | 0.6594 | `lora_adapter.pt`, `lora_merged_model.pt` |
+| RoPE + QLoRA | 8,286,726 (merged) | 0.6599 | `qlora_adapter.pt`, `qlora_merged_model.pt` |
 
 ## Files
 
 - `best_model.pt`: PyTorch checkpoint (model_state_dict + config)
 - `lora_adapter.pt`: LoRA adapter (rank 8, alpha 16) for the frozen base
+- `qlora_adapter.pt`: QLoRA adapter (NF4-style 4-bit base, same rank 8)
+- `lora_merged_model.pt`, `qlora_merged_model.pt`: adapters folded into copies for export
+- `lora_decision_probe.pt`, `qlora_decision_probe.pt`: probes fitted for those variants
+- `legacy/`: pre-RoPE checkpoint, config and probes
+- `model-legacy.quant.onnx`, `model-lora.quant.onnx`, `model-qlora.quant.onnx`: browser variants
+- `probe-legacy.json`, `probe-lora.json`, `probe-qlora.json`: their decision heads
 - `config.json`: model and training config
 - `tokenizer.json`: byte-level BPE tokenizer
 - `model.onnx`: full-precision ONNX export for the browser UI
@@ -72,7 +88,7 @@ from hermitlm.training.lora import load_adapter
 load_adapter(model, f"{repo}/lora_adapter.pt")
 ```
 
-Browser chat uses `model.quant.onnx` with fallback to `model.onnx`; it does not include the LoRA adapter.
+Browser chat uses `model.quant.onnx` (RoPE base) by default, or one of the three variant ONNX graphs listed above; the Python adapters are applied through `load_adapter`.
 """
 
 
@@ -87,6 +103,14 @@ def main():
     p.add_argument("--probe", default="checkpoints/decision_probe.pt")
     p.add_argument("--tool-probe", default="checkpoints/decision_tool_probe.pt")
     p.add_argument("--adapter", default="checkpoints/lora_adapter.pt")
+    p.add_argument("--qlora-adapter", default="checkpoints/qlora_adapter.pt")
+    p.add_argument("--lora-probe", default="checkpoints/lora_decision_probe.pt")
+    p.add_argument("--lora-tool-probe", default="checkpoints/lora_decision_tool_probe.pt")
+    p.add_argument("--qlora-probe", default="checkpoints/qlora_decision_probe.pt")
+    p.add_argument("--qlora-tool-probe", default="checkpoints/qlora_decision_tool_probe.pt")
+    p.add_argument("--lora-merged", default="checkpoints/lora_merged_model.pt")
+    p.add_argument("--qlora-merged", default="checkpoints/qlora_merged_model.pt")
+    p.add_argument("--legacy-dir", default="checkpoints/legacy_absolute")
     p.add_argument("--private", action="store_true")
     p.add_argument("--commit-message", default="Upload HermitLM 8M")
     p.add_argument("--dry-run", action="store_true")
@@ -103,6 +127,23 @@ def main():
         a.probe: "decision_probe.pt",
         a.tool_probe: "decision_tool_probe.pt",
         a.adapter: "lora_adapter.pt",
+        a.qlora_adapter: "qlora_adapter.pt",
+        a.lora_probe: "lora_decision_probe.pt",
+        a.lora_tool_probe: "lora_decision_tool_probe.pt",
+        a.qlora_probe: "qlora_decision_probe.pt",
+        a.qlora_tool_probe: "qlora_decision_tool_probe.pt",
+        a.lora_merged: "lora_merged_model.pt",
+        a.qlora_merged: "qlora_merged_model.pt",
+        os.path.join(a.legacy_dir, "best_model.pt"): "legacy/best_model.pt",
+        os.path.join(a.legacy_dir, "config.json"): "legacy/config.json",
+        os.path.join(a.legacy_dir, "decision_probe.pt"): "legacy/decision_probe.pt",
+        os.path.join(a.legacy_dir, "decision_tool_probe.pt"): "legacy/decision_tool_probe.pt",
+        "web/model-legacy.quant.onnx": "model-legacy.quant.onnx",
+        "web/model-lora.quant.onnx": "model-lora.quant.onnx",
+        "web/model-qlora.quant.onnx": "model-qlora.quant.onnx",
+        "web/probe-legacy.json": "probe-legacy.json",
+        "web/probe-lora.json": "probe-lora.json",
+        "web/probe-qlora.json": "probe-qlora.json",
     }
     missing = [f for f in files if not os.path.isfile(f)]
     if missing:

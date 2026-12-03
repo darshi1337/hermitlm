@@ -27,6 +27,19 @@ A ~8.29M parameter causal transformer with RoPE that talks like a tiny crab in a
 
 [Model on Hugging Face](https://huggingface.co/darshi1337/hermitlm-8M) · [Training dataset](https://huggingface.co/datasets/darshi1337/hermitlm-100k-generic)
 
+## Shipped models
+
+All four variants share the 3,766-token BPE vocabulary and 512-token window. Eval loss is measured on `data/eval.jsonl` at the checkpoint's own best step.
+
+| Model | Position scheme | Parameters | Eval loss | Artifacts | Where shipped |
+|---|---|---:|---:|---|---|
+| **Legacy** | Learned `pos_emb` (512×320) | 8,450,566 | 0.6601 | `checkpoints/legacy_absolute/best_model.pt` + probes | Browser option "legacy · absolute positions" |
+| **RoPE base** | Rotary Q/K, no learned table | 8,286,726 | 0.6608 | `checkpoints/best_model.pt` + probes | Browser default; Hugging Face |
+| **RoPE + LoRA** | RoPE + rank-8 low-rank adapters | 8,286,726 (merged) | 0.6594 | `checkpoints/lora_adapter.pt` (253,440 trainable) + `lora_merged_model.pt` + probes | Browser option; Hugging Face adapter |
+| **RoPE + QLoRA** | RoPE + NF4-style 4-bit frozen base | 8,286,726 (merged) | 0.6599 | `checkpoints/qlora_adapter.pt` (253,440 trainable; ~7.2 MB quantized base) + `qlora_merged_model.pt` + probes | Browser option; Hugging Face adapter |
+
+The browser exports a quantized ONNX graph and a separately fitted intent/tool probe for each variant; switching models reloads both. PPO/DPO checkpoints are optional demos and are not shipped.
+
 ## Documentation
 
 The README is an index. Each topic has its own file:

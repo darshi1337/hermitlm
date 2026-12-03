@@ -40,6 +40,19 @@ All four variants share the 3,766-token BPE vocabulary and 512-token window. Eva
 
 The browser exports a quantized ONNX graph and a separately fitted intent/tool probe for each variant; switching models reloads both. PPO/DPO checkpoints are optional demos and are not shipped.
 
+### Benchmarks
+
+Measured with `lm-evaluation-harness` 0.4.13 through the HermitLM adapter in `scripts/bench_lm_eval.py` (200 samples per task, CPU, `pip install -r requirements-bench.txt`), and with onnxruntime CPU timing in `scripts/bench_speed.py` (11-token prompt, 32 greedy tokens).
+
+| Model | ARC-easy | HellaSwag | PIQA | WinoGrande | Mean | Load | Decode tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Legacy | 0.300 | 0.285 | 0.485 | 0.510 | **0.395** | 0.101 s | **595** |
+| RoPE base | 0.280 | 0.285 | 0.510 | 0.470 | 0.386 | 0.085 s | 534 |
+| RoPE + LoRA | 0.285 | 0.280 | **0.515** | 0.470 | 0.388 | 0.087 s | 454 |
+| RoPE + QLoRA | 0.270 | **0.295** | 0.510 | 0.470 | 0.386 | 0.097 s | 530 |
+
+All four are near chance on general tasks — expected for an 8M model trained on narrow crab chat. Standard error is about ±0.03 per task, so the quality differences are within noise; the legacy checkpoint's slightly higher mean is not a reliable win. Speed differences are also small. Raw reports: `eval_out/lm_eval_benchmarks.json` and `eval_out/speed_benchmarks.json`.
+
 ## Documentation
 
 The README is an index. Each topic has its own file:

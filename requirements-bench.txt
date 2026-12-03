@@ -1,0 +1,2 @@
+# Optional: only needed for scripts/bench_lm_eval.py
+lm_eval>=0.4.13

@@ -15,6 +15,7 @@
 | Dropout | 0.1 (disabled during probe fitting) |
 | Web artifact | uint8 dynamic quantization (~9.9 MB vs 38.2 MB fp32) |
 | LoRA fine-tuning | 253,440 trainable adapter params (`r=8`); base stays frozen |
+| QLoRA fine-tuning | NF4-style 4-bit base, double-quantized scales, same 253,440 adapters |
 
 Small causal transformer. Rotary positions, standard attention, LayerNorm, weight tying, and a compact SwiGLU feed-forward block.
 

@@ -67,6 +67,7 @@ A user message becomes token IDs (chapter 2). Each ID becomes a 320-number vecto
 | Web artifact | 9.9 MB quantized / 38.2 MB fp32 per variant | `web/model-legacy.quant.onnx`, `web/model-rope.quant.onnx`, `web/model-lora.quant.onnx` |
 | LoRA parameters | 253,440 (`r = 8`) | `hermitlm/training/lora.py`, `hermitlm/training/train_lora.py` |
 | LoRA adapter | `checkpoints/lora_adapter.pt` | Base checkpoint and probes stay untouched |
+| QLoRA adapter | `checkpoints/qlora_adapter.pt` | NF4-style 4-bit base, same 253,440 adapters |
 
 ---
 

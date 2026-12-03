@@ -84,9 +84,9 @@ Merge into a **copy**, never over `best_model.pt`: the probes are hash-pinned to
 
 Three ideas:
 
-1. **4-bit NF4 storage.** Weights are stored as 16 symbols instead of 32-bit floats.
-2. **Double quantization.** The quantization constants are themselves quantized.
-3. **Paged optimizers.** Optimizer states can spill to host memory.
+1. **4-bit NF4-style storage.** Weights are stored as 16 symbols from a normal-quantile codebook.
+2. **Double quantization.** Per-block scales are themselves stored as uint8.
+3. **Pure PyTorch.** No `bitsandbytes` or `peft`; the same code runs on Intel Arc XPU and CPU.
 
 Only `A` and `B` train in higher precision. A quantized weight is read back approximately:
 
@@ -102,16 +102,42 @@ $$ \Large \text{fp32 base} = 8{,}286{,}726 \times 4 = 33{,}146{,}904 \text{ byte
 
 $$ \Large \text{4-bit base} \approx \frac{33{,}146{,}904}{8} \approx 4{,}143{,}363 \text{ bytes} $$
 
-That saves about 29 MB here. For a 7-billion-parameter model the same ratio saves roughly 24 GB — which is why QLoRA matters. For this crab, plain LoRA is simpler.
+That saves about 29 MB here. For a 7-billion-parameter model the same ratio saves roughly 24 GB — which is why QLoRA matters. HermitLM's implementation runs on the Arc XPU as well as CPU.
+
+### What is implemented here
+
+| Piece | Location |
+|---|---|
+| NF4-style codebook and blockwise quantizer | `hermitlm/training/qlora.py:15-90` |
+| Quantized frozen layer with LoRA A/B | `hermitlm/training/qlora.py:96-160` |
+| Injection and merge helpers | `hermitlm/training/qlora.py:163-210` |
+| Training entry point | `hermitlm/training/train_qlora.py` |
+| Shared adapter save/load | `hermitlm/training/lora.py` (`save_adapter` records `adapter_type`) |
+| Saved adapter | `checkpoints/qlora_adapter.pt` |
+
+`save_adapter` marks the artifact with `adapter_type = "qlora"`; `load_adapter` reads that flag and rebuilds quantized layers. `merge_qlora` folds the adapter into plain `Linear` layers for export, exactly like `merge_lora`.
 
 | Requirement | Status here |
 |---|---|
-| `bitsandbytes` | Not installed |
-| NVIDIA CUDA | Not available |
-| Intel Arc XPU 4-bit kernels | Limited |
-| `peft` | Not installed; LoRA is hand-written |
+| `bitsandbytes` | Not needed |
+| NVIDIA CUDA | Not needed |
+| Intel Arc XPU | Supported through PyTorch tensors |
+| `peft` | Not needed; LoRA/QLoRA are hand-written |
 
-QLoRA is documented as a concept, not wired into `train_lora.py`.
+### The shipped QLoRA run
+
+`scripts/run_qlora_finetune.ps1` trained adapters for 400 steps on the Intel Arc XPU:
+
+| Quantity | Value |
+|---|---:|
+| Base eval loss | 0.6610 |
+| Best adapter eval loss | 0.6599 (step 300) |
+| Steps / wall time | 400 / 82 seconds |
+| Quantized base storage | 7,176,060 bytes (vs 33,146,904 fp32) |
+| Adapter file | `checkpoints/qlora_adapter.pt`, 1,033,339 bytes |
+| Progress log | `eval_out/qlora_progress.log` |
+
+The base checkpoint and probes were not touched. QLoRA's frozen weights occupy about 22% of the fp32 space.
 
 | Method | Base precision | Trainable | Memory saving |
 |---|---|---:|---|

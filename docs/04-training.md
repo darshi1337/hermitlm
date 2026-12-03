@@ -24,11 +24,13 @@ Three stages:
 
 3. **DPO** (`scripts/train_dpo.sh` → `hermitlm/training/dpo.py`): simpler preference-tuning alternative to PPO. It builds chosen/rejected pairs on-policy (4 candidates per prompt, best vs worst by `score_response`). A pair survives only if the score gap clears a margin filter. It optimizes against a frozen SFT reference. Checkpoints land in `checkpoints/dpo/`.
 
-4. **LoRA** (`scripts/run_lora_finetune.ps1` → `hermitlm/training/train_lora.py`): trains 253,440 low-rank adapter parameters on top of the frozen RoPE checkpoint. Base weights, probes and ONNX artifacts are never overwritten; the adapter lands in `checkpoints/lora_adapter.pt` (1,033,209 bytes). Progress is written to `eval_out/train_lora_status.json` and snapshotted every minute to `eval_out/lora_progress.log`.
+4. **QLoRA** (`scripts/run_qlora_finetune.ps1` → `hermitlm/training/train_qlora.py`): the same adapters on top of NF4-style 4-bit frozen weights. No `bitsandbytes` needed; runs on XPU or CPU. The adapter lands in `checkpoints/qlora_adapter.pt` and progress in `eval_out/train_qlora_status.json` / `eval_out/qlora_progress.log`.
 
 ```bash
-powershell -ExecutionPolicy Bypass -File scripts/run_lora_finetune.ps1
-python -m hermitlm.training.train_lora --steps 800 --device xpu
+powershell -ExecutionPolicy Bypass -File scripts/run_qlora_finetune.ps1
+python -m hermitlm.training.train_qlora --steps 400 --device xpu
 ```
+
+The 400-step XPU run took 82 seconds and improved eval loss from 0.6610 to 0.6599, with the best adapter at step 300.
 
 The 800-step XPU run took 205 seconds and improved eval loss from 0.6608 (base) to 0.6594. See chapters 12–15 for the method and `tests/test_lora.py` for the invariants.

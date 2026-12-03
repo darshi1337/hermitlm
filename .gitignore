@@ -15,6 +15,7 @@ checkpoints/*
 !checkpoints/decision_probe.pt
 !checkpoints/decision_tool_probe.pt
 !checkpoints/lora_adapter.pt
+!checkpoints/qlora_adapter.pt
 !checkpoints/lora_decision_probe.pt
 !checkpoints/lora_decision_tool_probe.pt
 !checkpoints/legacy_absolute/

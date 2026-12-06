@@ -56,6 +56,7 @@ compound names apply both.
 | ppo / dpo | 8,286,726 | see benchmark table | `ppo_final.pt`, `dpo_final.pt` |
 | lora_ppo / lora_dpo | 8,286,726 | see benchmark table | `lora_ppo_final.pt`, `lora_dpo_final.pt` |
 | qlora_ppo / qlora_dpo | 8,286,726 | see benchmark table | `qlora_ppo_final.pt`, `qlora_dpo_final.pt` |
+| encoder-decoder | 12,293,768 | see benchmark table | `encoder_decoder.pt`, `model-encoder_decoder-*.quant.onnx` |
 
 ## Files
 
@@ -151,6 +152,9 @@ def main():
         "web/probe-legacy.json": "probe-legacy.json",
         "web/probe-lora.json": "probe-lora.json",
         "web/probe-qlora.json": "probe-qlora.json",
+        "checkpoints/encoder_decoder.pt": "encoder_decoder.pt",
+        "web/model-encoder_decoder-encoder.quant.onnx": "model-encoder_decoder-encoder.quant.onnx",
+        "web/model-encoder_decoder-decoder.quant.onnx": "model-encoder_decoder-decoder.quant.onnx",
     }
     for variant in ("ppo", "dpo", "lora_ppo", "lora_dpo", "qlora_ppo", "qlora_dpo"):
         files[f"checkpoints/{variant}_final.pt"] = f"{variant}_final.pt"

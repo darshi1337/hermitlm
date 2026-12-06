@@ -26,6 +26,13 @@
     "lora_ppo": { "label": "LoRA + PPO", "onnx": "model-lora_ppo.quant.onnx", "probe": "probe-lora_ppo.json" },
     "lora_dpo": { "label": "LoRA + DPO", "onnx": "model-lora_dpo.quant.onnx", "probe": "probe-lora_dpo.json" },
     "qlora_ppo": { "label": "QLoRA + PPO", "onnx": "model-qlora_ppo.quant.onnx", "probe": "probe-qlora_ppo.json" },
-    "qlora_dpo": { "label": "QLoRA + DPO", "onnx": "model-qlora_dpo.quant.onnx", "probe": "probe-qlora_dpo.json" }
+    "qlora_dpo": { "label": "QLoRA + DPO", "onnx": "model-qlora_dpo.quant.onnx", "probe": "probe-qlora_dpo.json" },
+    "encoder_decoder": {
+      "label": "encoder-decoder · paired",
+      "seq2seq": true,
+      "encoder": "model-encoder_decoder-encoder.quant.onnx",
+      "decoder": "model-encoder_decoder-decoder.quant.onnx",
+      "probe": null
+    }
   }
 }

@@ -11,7 +11,10 @@ export async function fetchAssetVersion(modelKey = "rope") {
     const res = await fetch("./asset-manifest.json", { cache: "no-store" });
     if (!res.ok) return DEFAULT_ASSET_VERSION;
     const manifest = await res.json();
-    const key = modelKey && modelKey !== "rope" ? `model-${modelKey}.quant.onnx` : "model.quant.onnx";
+    const variant = modelKey === "encoder_decoder";
+    const key = variant
+      ? "model-encoder_decoder-encoder.quant.onnx"
+      : modelKey && modelKey !== "rope" ? `model-${modelKey}.quant.onnx` : "model.quant.onnx";
     return (manifest[key] || {}).sha256 || (manifest["model.quant.onnx"] || {}).sha256 || DEFAULT_ASSET_VERSION;
   } catch (e) {
     return DEFAULT_ASSET_VERSION;
@@ -31,6 +34,11 @@ const FALLBACK_MODELS = {
     lora_dpo: { label: "LoRA + DPO", onnx: "model-lora_dpo.quant.onnx", probe: "probe-lora_dpo.json" },
     qlora_ppo: { label: "QLoRA + PPO", onnx: "model-qlora_ppo.quant.onnx", probe: "probe-qlora_ppo.json" },
     qlora_dpo: { label: "QLoRA + DPO", onnx: "model-qlora_dpo.quant.onnx", probe: "probe-qlora_dpo.json" },
+    encoder_decoder: {
+      label: "encoder-decoder · paired", seq2seq: true,
+      encoder: "model-encoder_decoder-encoder.quant.onnx",
+      decoder: "model-encoder_decoder-decoder.quant.onnx", probe: null,
+    },
   },
 };
 
@@ -263,3 +271,84 @@ export class HermitModel {
 }
 
 export { PAD_ID, BOS_ID, EOS_ID, MAX_SEQ_LEN };
+
+class HermitSeq2SeqModel {
+  constructor(encoder, decoder) {
+    this.encoder = encoder;
+    this.decoder = decoder;
+  }
+
+  static async load(encoderUrl, decoderUrl, { version, onProgress } = {}) {
+    const options = {
+      version,
+      onProgress: onProgress
+        ? (done, total) =>
+            onProgress(
+              total > 0 ? `seq2seq ${(done / 1e6).toFixed(1)}/${(total / 1e6).toFixed(1)}MB` : `seq2seq ${(done / 1e6).toFixed(1)}MB`
+            )
+        : undefined,
+    };
+    const [encoderData, decoderData] = await Promise.all([
+      HermitModel.fetchBuffer(encoderUrl, options),
+      HermitModel.fetchBuffer(decoderUrl, options),
+    ]);
+    if (onProgress) onProgress("starting encoder-decoder");
+    const [encoder, decoder] = await Promise.all([
+      ort.InferenceSession.create(encoderData, { executionProviders: ["wasm"] }),
+      ort.InferenceSession.create(decoderData, { executionProviders: ["wasm"] }),
+    ]);
+    if (onProgress) onProgress("model ready");
+    return new HermitSeq2SeqModel(encoder, decoder);
+  }
+
+  formatPrompt(userInput) {
+    // Paired training used raw source text, not chat turn markers.
+    return String(userInput)
+      .replaceAll("<|im_start|>", "<| im_start |>")
+      .replaceAll("<|im_end|>", "<| im_end |>");
+  }
+
+  // No intent probe was fitted for this variant.
+  async classify() {
+    return null;
+  }
+
+  async *generate(
+    promptIds,
+    { maxNewTokens = 80, temperature = 0.6, topK = 20, topP = 0.95 } = {}
+  ) {
+    const source = [BOS_ID, ...promptIds.slice(0, MAX_SEQ_LEN - 2), EOS_ID];
+    const srcTensor = new ort.Tensor(
+      "int64",
+      BigInt64Array.from(source.map((id) => BigInt(id))),
+      [1, source.length]
+    );
+    const encoded = await this.encoder.run({ input_ids: srcTensor });
+    const memory = encoded.memory;
+    const srcMask = encoded.src_mask;
+    const target = [BOS_ID];
+
+    for (let step = 0; step < maxNewTokens; step++) {
+      const tgtTensor = new ort.Tensor(
+        "int64",
+        BigInt64Array.from(target.map((id) => BigInt(id))),
+        [1, target.length]
+      );
+      const out = await this.decoder.run({
+        input_ids: tgtTensor,
+        memory,
+        src_mask: srcMask,
+      });
+      const logits = out.logits;
+      const t = logits.dims[1];
+      const vocab = logits.dims[2];
+      const lastLogits = logits.data.subarray((t - 1) * vocab, t * vocab);
+      const nextId = sampleNext(lastLogits, temperature, topK, topP);
+      if (nextId === EOS_ID || nextId === BOS_ID) return;
+      target.push(nextId);
+      yield nextId;
+    }
+  }
+}
+
+export { HermitSeq2SeqModel };

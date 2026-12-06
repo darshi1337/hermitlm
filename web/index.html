@@ -278,6 +278,7 @@
                 <option value="lora_dpo">LoRA + DPO</option>
                 <option value="qlora_ppo">QLoRA + PPO</option>
                 <option value="qlora_dpo">QLoRA + DPO</option>
+                <option value="encoder_decoder">encoder-decoder · paired</option>
               </select>
             </label>
             <label>persona
@@ -300,7 +301,7 @@
 
 <script type="module">
 import { BPETokenizer } from "./tokenizer.js";
-import { HermitModel, fetchAssetVersion, fetchModels } from "./model.js";
+import { HermitModel, HermitSeq2SeqModel, fetchAssetVersion, fetchModels } from "./model.js";
 import { classifyIntent, classifyFine } from "./intent.js";
 import { localMath } from "./math.js";
 
@@ -610,19 +611,26 @@ async function loadVariant(key, { busy = true } = {}) {
 
   const version = await fetchAssetVersion(key);
   const onProgress = (msg) => setStatus(msg, "loading");
-  try {
-    model = await HermitModel.load(`./${variant.onnx}?v=${version}`, { version, onProgress });
-  } catch (e) {
-    const fp32 = variant.onnx.replace(".quant.onnx", ".onnx");
-    model = await HermitModel.load(`./${fp32}?v=${version}`, { version, onProgress });
-  }
-
-  setStatus("probe…", "loading");
   probe = null;
-  try {
-    const res = await fetch(`./${variant.probe}?v=${version}`, { cache: "no-store" });
-    if (res.ok) probe = await res.json();
-  } catch (e) { console.warn("probe unavailable", e); }
+  if (variant.seq2seq) {
+    model = await HermitSeq2SeqModel.load(
+      `./${variant.encoder}?v=${version}`,
+      `./${variant.decoder}?v=${version}`,
+      { version, onProgress }
+    );
+  } else {
+    try {
+      model = await HermitModel.load(`./${variant.onnx}?v=${version}`, { version, onProgress });
+    } catch (e) {
+      const fp32 = variant.onnx.replace(".quant.onnx", ".onnx");
+      model = await HermitModel.load(`./${fp32}?v=${version}`, { version, onProgress });
+    }
+    setStatus("probe…", "loading");
+    try {
+      const res = await fetch(`./${variant.probe}?v=${version}`, { cache: "no-store" });
+      if (res.ok) probe = await res.json();
+    } catch (e) { console.warn("probe unavailable", e); }
+  }
 
   if (busy) {
     input.disabled = false;

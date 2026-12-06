@@ -59,6 +59,18 @@ def main() -> None:
             "--output", str(out / f"probe-{name}.json"),
         ])
 
+    run([
+        sys.executable, "scripts/export_encoder_decoder_onnx.py",
+        "--checkpoint", "checkpoints/encoder_decoder.pt",
+        "--output-dir", str(out),
+    ])
+    for part in ("encoder", "decoder"):
+        run([
+            sys.executable, "scripts/quantize_onnx.py",
+            "--input", str(out / f"model-encoder_decoder-{part}.onnx"),
+            "--output", str(out / f"model-encoder_decoder-{part}.quant.onnx"),
+        ])
+
     run([sys.executable, "scripts/write_asset_manifest.py", "--output-dir", str(out)])
     print("Site variants ready.")
 

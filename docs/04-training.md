@@ -33,4 +33,4 @@ python -m hermitlm.training.train_qlora --steps 400 --device xpu
 
 The 400-step XPU run took 82 seconds and improved eval loss from 0.6610 to 0.6599, with the best adapter at step 300.
 
-The 800-step XPU run took 205 seconds and improved eval loss from 0.6608 (base) to 0.6594. See chapters 12–15 for the method and `tests/test_lora.py` for the invariants.
+The 800-step XPU run took 205 seconds and improved eval loss from 0.6608 (base) to 0.6594. See chapters 13–16 for the method and `tests/test_lora.py` for the invariants.

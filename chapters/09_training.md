@@ -1,4 +1,4 @@
-# Chapter 8 — Data and Training
+# Chapter 9 — Data and Training
 
 > *Training is 32,000 rounds of: guess the next word, measure the mistake, nudge every number a little.*
 
@@ -370,4 +370,4 @@ $$ \Large \text{learning rate at step 16,000} = 1.1362 \times 10^{-4} $$
 
 ---
 
-**Next:** [Chapter 9 — Generation: Turning Scores Into Words](09_generation.md)
+**Next:** [Chapter 10 — Generation: Turning Scores Into Words](10_generation.md)

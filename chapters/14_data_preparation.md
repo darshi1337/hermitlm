@@ -1,4 +1,4 @@
-# Chapter 13 — Data Preparation
+# Chapter 14 — Data Preparation
 
 > *A fine-tune is only as good as the examples you feed it.*
 
@@ -60,7 +60,7 @@ $$ \Large x = \text{ids}[0:-1] $$
 
 $$ \Large y = \text{ids}[1:] $$
 
-The model sees `x` and predicts `y`, one position to the right. That is next-token prediction from chapter 8.
+The model sees `x` and predicts `y`, one position to the right. That is next-token prediction from chapter 9.
 
 ---
 
@@ -136,4 +136,4 @@ For LoRA you do not need a new corpus. `train_lora.py` reuses the same loaders; 
 
 ---
 
-**Next:** [Chapter 14 — LoRA and QLoRA](14_lora_explained.md)
+**Next:** [Chapter 15 — LoRA and QLoRA](15_lora_explained.md)

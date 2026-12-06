@@ -75,11 +75,13 @@ The README is an index. Each topic has its own file:
 | 13 | Hugging Face repos | [docs/13-hugging-face.md](docs/13-hugging-face.md) |
 | 14 | Development and tests | [docs/14-development.md](docs/14-development.md) |
 | 15 | License | [docs/15-license.md](docs/15-license.md) |
+| 16 | Encoder-decoder architecture and training | [docs/16-encoder-decoder.md](docs/16-encoder-decoder.md) |
 
 ## Quick links
 
-- [22-chapter textbook](chapters/README.md), starting with [the overview](chapters/00_overview.md).
-- [Fine-tuning chapters 12–15](chapters/12_what_is_finetuning.md) — LoRA, QLoRA, data prep and DPO.
-- [Formula and hyperparameter sheet](chapters/18_glossary_math.md).
+- [23-chapter textbook](chapters/README.md), starting with [the overview](chapters/00_overview.md).
+- [Fine-tuning chapters 13–16](chapters/13_what_is_finetuning.md) — LoRA, QLoRA, data prep and DPO.
+- [Formula and hyperparameter sheet](chapters/19_glossary_math.md).
+- [Encoder-decoder chapter](chapters/08_encoder_decoder.md) — untrained, with a training command.
 - [Calibration work status](docs/calibration-improvements.md).
 - [Pre-deploy diagnostics](docs/14-development.md) — `python -m hermitlm.tools.check`.

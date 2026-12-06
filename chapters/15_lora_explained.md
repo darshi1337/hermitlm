@@ -1,4 +1,4 @@
-# Chapter 14 — LoRA and QLoRA
+# Chapter 15 — LoRA and QLoRA
 
 > *A big matrix can often be replaced by two skinny ones. QLoRA shrinks the book as well.*
 
@@ -171,4 +171,4 @@ $$ \Large \frac{253{,}440}{8{,}286{,}726} = 3.06\% $$
 
 ---
 
-**Next:** [Chapter 15 — Full Fine-Tuning and Preference Tuning](15_full_finetune.md)
+**Next:** [Chapter 16 — Full Fine-Tuning and Preference Tuning](16_full_finetune.md)

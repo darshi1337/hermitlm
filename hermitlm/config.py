@@ -23,6 +23,33 @@ class HermitConfig:
 
 
 @dataclass
+class EncoderDecoderConfig:
+    """Config for the optional encoder-decoder (sequence-to-sequence) model.
+
+    It reuses the same embedding, attention and FFN dimensions as HermitLM.
+    Encoder and decoder depth are separate because an encoder can be shallower.
+    """
+
+    vocab_size: int = 3766
+    max_seq_len: int = 512
+
+    d_model: int = 320
+    n_heads: int = 8
+    ffn_hidden: int = 800
+
+    n_encoder_layers: int = 4
+    n_decoder_layers: int = 4
+
+    dropout: float = 0.1
+    use_rope: bool = True
+    tie_embeddings: bool = True
+
+    pad_id: int = 0
+    bos_id: int = 1
+    eos_id: int = 2
+
+
+@dataclass
 class TrainConfig:
     batch_size: int = 32
 

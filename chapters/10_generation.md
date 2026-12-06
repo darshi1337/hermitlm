@@ -1,4 +1,4 @@
-# Chapter 9 — Generation: Turning Scores Into Words
+# Chapter 10 — Generation: Turning Scores Into Words
 
 > *The model does not choose a word. It gives every word a score, and a sampler rolls a weighted die.*
 
@@ -310,4 +310,4 @@ The browser displays tokens per second from the count and elapsed time (`web/ind
 
 ---
 
-**Next:** [Chapter 10 — Tools and Routing](10_tools.md)
+**Next:** [Chapter 11 — Tools and Routing](11_tools.md)

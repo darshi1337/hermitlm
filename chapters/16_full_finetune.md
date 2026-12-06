@@ -1,4 +1,4 @@
-# Chapter 15 — Full Fine-Tuning and Preference Tuning
+# Chapter 16 — Full Fine-Tuning and Preference Tuning
 
 > *Full fine-tuning moves every knob. Preference tuning teaches the crab which reply is better.*
 
@@ -135,4 +135,4 @@ $$ \Large \text{DPO learning-rate ratio} = \frac{5\times10^{-6}}{2\times10^{-4}}
 
 ---
 
-**Next:** [Chapter 16 — Export and the Browser](16_export_browser.md)
+**Next:** [Chapter 17 — Export and the Browser](17_export_browser.md)

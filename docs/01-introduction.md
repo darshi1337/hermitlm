@@ -48,4 +48,4 @@ annotated code and diagrams. Formulas are written in LaTeX and render on GitHub;
 | Tools, decision model, PPO/DPO | [10–12](../chapters/README.md) |
 | ONNX export, browser inference, evaluation, glossary | [13–15](../chapters/README.md) |
 
-Every formula and hyperparameter is collected in [Chapter 18](../chapters/18_glossary_math.md).
+Every formula and hyperparameter is collected in [Chapter 19](../chapters/19_glossary_math.md).

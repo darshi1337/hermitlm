@@ -63,17 +63,17 @@ This textbook follows the code as it exists in the repository today.
 | Causal self-attention | [5](05_attention.md) | Why the score is divided by √40 |
 | Pre-norm block with SwiGLU | [6](06_transformer_block.md) | Why the residual path is a "gradient highway" |
 | Full `HermitLM` | [7](07_gpt_model.md) | Where all 8,286,726 parameters live |
-| Training loop | [8](08_training.md) | Masked cross-entropy, AdamW, warmup and cosine decay |
-| Generation | [9](09_generation.md) | Temperature, top-k, top-p and stop tokens |
-| Tool router | [10](10_tools.md) | Tags, keywords, probes and escalation |
-| Decision model | [11](11_decision_model.md) | Linear heads, Platt targets, temperature, ECE |
-| Fine-tuning basics | [12](12_what_is_finetuning.md) | Full, LoRA, QLoRA, prompt vs training |
-| Fine-tuning data | [13](13_data_preparation.md) | Chat templates, padding and masked loss |
-| LoRA and QLoRA | [14](14_lora_explained.md) | Low-rank updates, merge, 4-bit bases |
-| Full and preference tuning | [15](15_full_finetune.md) | AdamW, PPO scorecard, DPO pairs |
-| ONNX and quantization | [16](16_export_browser.md) | 38.2 MB → 9.9 MB and browser inference |
-| Evaluation | [17](17_evaluation.md) | Perplexity 1.931, reward, calibration metrics |
-| Glossary and formulas | [18](18_glossary_math.md) | Every formula in one sheet |
+| Training loop | [8](09_training.md) | Masked cross-entropy, AdamW, warmup and cosine decay |
+| Generation | [9](10_generation.md) | Temperature, top-k, top-p and stop tokens |
+| Tool router | [10](11_tools.md) | Tags, keywords, probes and escalation |
+| Decision model | [11](12_decision_model.md) | Linear heads, Platt targets, temperature, ECE |
+| Fine-tuning basics | [12](13_what_is_finetuning.md) | Full, LoRA, QLoRA, prompt vs training |
+| Fine-tuning data | [13](14_data_preparation.md) | Chat templates, padding and masked loss |
+| LoRA and QLoRA | [14](15_lora_explained.md) | Low-rank updates, merge, 4-bit bases |
+| Full and preference tuning | [15](16_full_finetune.md) | AdamW, PPO scorecard, DPO pairs |
+| ONNX and quantization | [16](17_export_browser.md) | 38.2 MB → 9.9 MB and browser inference |
+| Evaluation | [17](18_evaluation.md) | Perplexity 1.931, reward, calibration metrics |
+| Glossary and formulas | [18](19_glossary_math.md) | Every formula in one sheet |
 
 ---
 
@@ -159,7 +159,7 @@ The ONNX export wraps the model so that **one forward pass returns both `logits`
 | `data/tool_train.jsonl` | 5,038 | tool-routing training data |
 | `data/tool_eval.jsonl` | 80 | 20 rows per tool class |
 
-Every SFT row has three keys: `input`, `output`, and `type`. The `type` is one of 21 fine labels such as `greeting`, `food`, `temp_cold`, `breathing`, or `confused`. Chapter 11 maps those 21 labels to 7 coarse intents.
+Every SFT row has three keys: `input`, `output`, and `type`. The `type` is one of 21 fine labels such as `greeting`, `food`, `temp_cold`, `breathing`, or `confused`. Chapter 12 maps those 21 labels to 7 coarse intents.
 
 ---
 

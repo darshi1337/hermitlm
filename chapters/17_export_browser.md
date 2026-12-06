@@ -1,4 +1,4 @@
-# Chapter 16 — Export and the Browser
+# Chapter 17 — Export and the Browser
 
 > *The training rig stays on the workbench. A quantized copy of the model goes into the shop window.*
 
@@ -256,7 +256,7 @@ Each generation step (`web/model.js:208-228`):
 
 `classify()` (`web/model.js:183-196`) uses the **same session** and reads `results.last_hidden.data`, so classification costs one extra forward pass and no extra download.
 
-The browser sampler implements temperature, top-k and top-p (chapter 9). `web/intent.js:37-85` runs the heads with temperature scaling, the exported priors and softmax. `p_yes` comes from `head_yes` when present (falling back to `head_bin`), and out-of-scope escalation uses `YES_THRESHOLD = 0.5`, matching `HERMIT_YES_THRESHOLD` in the API.
+The browser sampler implements temperature, top-k and top-p (chapter 10). `web/intent.js:37-85` runs the heads with temperature scaling, the exported priors and softmax. `p_yes` comes from `head_yes` when present (falling back to `head_bin`), and out-of-scope escalation uses `YES_THRESHOLD = 0.5`, matching `HERMIT_YES_THRESHOLD` in the API.
 
 ---
 
@@ -346,4 +346,4 @@ There is no Python process and no server call for chat generation. Web search an
 
 ---
 
-**Next:** [Chapter 17 — Evaluation](17_evaluation.md)
+**Next:** [Chapter 18 — Evaluation](18_evaluation.md)

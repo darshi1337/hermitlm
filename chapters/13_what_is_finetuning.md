@@ -1,4 +1,4 @@
-# Chapter 12 — What Is Fine-Tuning?
+# Chapter 13 — What Is Fine-Tuning?
 
 > *Pretraining teaches a crab to speak. Fine-tuning teaches it a job.*
 
@@ -32,7 +32,7 @@ flowchart TD
 | LoRA | Small low-rank add-ons | 253,440 with `r=8` | Many tasks, cheap storage, fast experiments |
 | QLoRA | LoRA on a 4-bit frozen base | Same as LoRA plus quantizer | Large models on small GPUs |
 
-HermitLM has full SFT (`train.py`), PPO (`ppo.py`), DPO (`dpo.py`) and LoRA (`lora.py`, `train_lora.py`). Chapters 14 and 15 explain the methods.
+HermitLM has full SFT (`train.py`), PPO (`ppo.py`), DPO (`dpo.py`) and LoRA (`lora.py`, `train_lora.py`). Chapters 15 and 15 explain the methods.
 
 ## Prompt or fine-tune?
 
@@ -96,7 +96,7 @@ Probes are hash-pinned to `best_model.pt`. A LoRA fine-tune therefore does not s
 | Adapter file | `checkpoints/lora_adapter.pt`, 1,033,209 bytes |
 | Progress log | `eval_out/lora_progress.log` |
 
-The change is small but real; chapter 15 explains why a full fine-tune costs far more for a comparable change.
+The change is small but real; chapter 16 explains why a full fine-tune costs far more for a comparable change.
 
 ---
 
@@ -125,4 +125,4 @@ $$ \Large \text{adapter ratio} = 3.06\% $$
 
 ---
 
-**Next:** [Chapter 13 — Data Preparation](13_data_preparation.md)
+**Next:** [Chapter 14 — Data Preparation](14_data_preparation.md)

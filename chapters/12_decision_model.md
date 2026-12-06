@@ -1,4 +1,4 @@
-# Chapter 11 — The Decision Model
+# Chapter 12 — The Decision Model
 
 > *A tiny second brain reads one 320-number vector and answers: "what did they mean, and do I know it?"*
 
@@ -473,4 +473,4 @@ gets about 0.752. The full calculation appears in the math section.
 
 ---
 
-**Next:** [Chapter 12 — What Is Fine-Tuning?](12_what_is_finetuning.md)
+**Next:** [Chapter 13 — What Is Fine-Tuning?](13_what_is_finetuning.md)

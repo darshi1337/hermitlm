@@ -170,7 +170,7 @@ python -m http.server 8000
 
 The page downloads `model.quant.onnx`, `tokenizer.json` and `probe.json`, then runs everything locally.
 
-> The local `web/` folder currently contains an older ONNX with a 2,831-token vocabulary. The deploy workflow regenerates all web artifacts from the current checkpoint. Chapter 16 covers this mismatch.
+> The local `web/` folder currently contains an older ONNX with a 2,831-token vocabulary. The deploy workflow regenerates all web artifacts from the current checkpoint. Chapter 17 covers this mismatch.
 
 ---
 

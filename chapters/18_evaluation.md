@@ -1,4 +1,4 @@
-# Chapter 17 — Evaluation
+# Chapter 18 — Evaluation
 
 > *A model can sound confident and still be wrong. Evaluation measures both the guesses and the confidence.*
 
@@ -70,7 +70,7 @@ The shipped best checkpoint's stored eval loss is 0.6608 → `exp(0.6608) = 1.93
 69:    avg_r = sum(rewards) / max(1, len(rewards))
 ```
 
-Ten held-out prompts, 48 tokens each, temperature 0.6, top-k 20. Chapter 15 defines `score_response`.
+Ten held-out prompts, 48 tokens each, temperature 0.6, top-k 20. Chapter 16 defines `score_response`.
 
 Current `eval_out/sft/report.json`: **0.461**.
 
@@ -128,7 +128,7 @@ The ECE calculation: all rows fall in one confidence bin with mean confidence 0.
 
 ### Probe method
 
-Uses the frozen linear heads (chapter 11). `scripts/eval_decision.py:273-385` applies the shipped
+Uses the frozen linear heads (chapter 12). `scripts/eval_decision.py:273-385` applies the shipped
 label-free prior (`log p − λ log π`, λ = 0.5), refits temperatures on the calibration half, sweeps
 a confused threshold, and reports the disjoint test half.
 
@@ -224,7 +224,7 @@ HermitLM reports 1.931. That number looks flattering because the data is narrow 
 
 ## Metric formulas
 
-All from `hermitlm/tools/metrics.py:26-74` (chapter 11 covered ECE and macro F1 in detail).
+All from `hermitlm/tools/metrics.py:26-74` (chapter 12 covered ECE and macro F1 in detail).
 
 ### Accuracy
 
@@ -373,4 +373,4 @@ $$ \Large \text{test rows} = 126 - 60 = 66 $$
 
 ---
 
-**Next:** [Chapter 18 — Glossary and Formula Sheet](18_glossary_math.md)
+**Next:** [Chapter 19 — Glossary and Formula Sheet](19_glossary_math.md)

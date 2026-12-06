@@ -1,4 +1,4 @@
-# Chapter 18 — Glossary and Formula Sheet
+# Chapter 19 — Glossary and Formula Sheet
 
 > *Everything in one place. Use it as a reference while you read the code.*
 
@@ -142,7 +142,7 @@ $$ \Large \text{unique parameters} = 8{,}450{,}566 $$
 
 $$ \Large \text{raw state dict entries} = 9{,}655{,}686 $$
 
-### Chapter 8 — Training
+### Chapter 9 — Training
 
 $$ \Large \text{CE}_{ij} = -\log q_{ij,y_{ij}} $$
 
@@ -172,7 +172,7 @@ $$ \Large \theta_t = \theta_{t-1} - \eta\frac{\hat{m}_t}{\sqrt{\hat{v}_t}+\varep
 
 $$ \Large g \leftarrow g \cdot \min\left(1, \frac{1}{\|g\|_2}\right) $$
 
-### Chapter 9 — Generation
+### Chapter 10 — Generation
 
 $$ \Large z_v = \frac{\text{logit}_v}{T} $$
 
@@ -190,7 +190,7 @@ $$ \Large \text{next token} \sim \text{multinomial}(p') $$
 
 $$ \Large \text{stop when next token} \in \{\text{eos}, \text{bos}\} $$
 
-### Chapter 10 — Tools
+### Chapter 11 — Tools
 
 $$ \Large P(\text{check } k \text{ decides}) = \left(\prod_{i=1}^{k-1}(1-p_i)\right)p_k $$
 
@@ -208,7 +208,7 @@ $$ \Large i = \min\left(n, \max\left(1, \lceil(n+1)q\rceil\right)\right) $$
 
 $$ \Large \text{threshold} = x_{(i)}, \quad n = 955 $$
 
-### Chapter 11 — Decision model
+### Chapter 12 — Decision model
 
 $$ \Large x = \frac{h-\mu}{\sigma} $$
 
@@ -250,7 +250,7 @@ $$ \Large \text{macro F1} = \frac{1}{K}\sum_{c=1}^{K}\frac{2 P_c R_c}{P_c+R_c} $
 
 $$ \Large \text{95\% CI} = \left[\text{2.5th percentile}, \text{97.5th percentile}\right] $$
 
-### Chapter 15 — Full and preference tuning
+### Chapter 16 — Full and preference tuning
 
 Score-head reranking uses the calibrated levels `level_k` from `web/probe.json`:
 
@@ -258,7 +258,7 @@ $$ \Large \text{expected} = \sum_{k=0}^{4} \text{level}_k\,p_k $$
 
 $$ \Large R = 2\min(\text{overlap}, 0.4) - 1.5\,\text{repetition} - \text{length penalty} - \text{style penalty} - 3\,\text{break-phrase count} $$
 
-### Chapter 16 — Export
+### Chapter 17 — Export
 
 $$ \Large \text{scale} = \frac{r_{\max}-r_{\min}}{255} $$
 
@@ -266,7 +266,7 @@ $$ \Large \text{zero point} = \text{round}\left(-\frac{r_{\min}}{\text{scale}}\r
 
 $$ \Large q = \text{clip}\left(\text{round}\left(\frac{r}{\text{scale}}\right)+\text{zero point}, 0, 255\right) $$
 
-### Chapter 17 — Evaluation
+### Chapter 18 — Evaluation
 
 $$ \Large \text{PPL} = 1.931 $$
 
@@ -276,7 +276,7 @@ $$ \Large \text{paired CI} = \text{bootstrap distribution of }(\text{stat}_b-\te
 
 ---
 
-### Chapters 12–15 — Fine-tuning
+### Chapters 13–16 — Fine-tuning
 
 $$ \Large \Delta W = BA $$
 

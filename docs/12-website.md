@@ -1,6 +1,6 @@
 # Website
 
-The chat UI in `web/` runs the model entirely client-side and can switch between ten exported
+The chat UI in `web/` runs the model entirely client-side and can switch between eleven exported
 variants from the Settings panel:
 
 | Model | Checkpoint | ONNX artifact | Probe |
@@ -15,12 +15,13 @@ variants from the Settings panel:
 | LoRA + DPO | `checkpoints/lora_dpo_final.pt` | `model-lora_dpo.quant.onnx` | `probe-lora_dpo.json` |
 | QLoRA + PPO | `checkpoints/qlora_ppo_final.pt` | `model-qlora_ppo.quant.onnx` | `probe-qlora_ppo.json` |
 | QLoRA + DPO | `checkpoints/qlora_dpo_final.pt` | `model-qlora_dpo.quant.onnx` | `probe-qlora_dpo.json` |
+| encoder-decoder · paired | `checkpoints/encoder_decoder.pt` | `model-encoder_decoder-encoder.quant.onnx` + `model-encoder_decoder-decoder.quant.onnx` | none |
 
-`scripts/build_site_variants.py` exports and quantizes all ten and writes `web/asset-manifest.json`
+`scripts/build_site_variants.py` exports and quantizes all eleven and writes `web/asset-manifest.json`
 plus a variant-specific probe JSON for each. `web/models.json` lists the labels and file names; the
 page reads it on startup, or falls back to the old single-model files if it is missing. A `?model=`
 URL parameter selects a variant on load. The fp32 exports are dropped from the Pages artifact
-(deploy.yml), so only the ten ~9.9 MB quantized graphs ship.
+(deploy.yml), so ten decoder graphs plus the two encoder-decoder graphs ship. The encoder-decoder variant has no intent chip; it treats the user message as a source sequence and decodes a reply token by token.
 
 The page uses onnxruntime-web plus a from-scratch byte-level BPE tokenizer. `export_onnx.py`
 copies `data/tokenizer.json` into `web/tokenizer.json` for the browser. The page generates

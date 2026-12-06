@@ -43,9 +43,9 @@ All ten variants share the 3,766-token BPE vocabulary and 512-token window. PPO 
 | **LoRA + DPO** | adapter + pairs | 0.383 | 208 | `checkpoints/lora_dpo_final.pt` | Browser + HF |
 | **QLoRA + PPO** | 4-bit + scorecard | 0.385 | 453 | `checkpoints/qlora_ppo_final.pt` | Browser + HF |
 | **QLoRA + DPO** | 4-bit + pairs | 0.389 | 283 | `checkpoints/qlora_dpo_final.pt` | Browser + HF |
-| **Encoder-decoder** | paired seq2seq | 0.374 | 200 | `checkpoints/encoder_decoder.pt` | Python only |
+| **Encoder-decoder** | paired seq2seq | 0.374 | 200 | `checkpoints/encoder_decoder.pt` | Browser + HF |
 
-A separate `checkpoints/encoder_decoder.pt` (12,293,768 params) is trained for paired source→target tasks; it is not part of the browser switcher. Its eval loss fell 8.2923 → 0.7846 over 2,000 XPU steps.
+The paired source→target encoder-decoder (`checkpoints/encoder_decoder.pt`, 12,293,768 params) is also selectable in the browser; it uses two ONNX graphs (encoder + decoder) and has no intent probe.
 
 ### Benchmarks
 

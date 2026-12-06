@@ -4,7 +4,7 @@ The full teaching chapter is [Chapter 8](../chapters/08_encoder_decoder.md).
 
 HermitLM ships a decoder-only chat model. This document describes the optional
 encoder-decoder model that now lives beside it. A checkpoint has been trained and is stored at
-`checkpoints/encoder_decoder.pt`; the chat runtime still uses the decoder-only model.
+`checkpoints/encoder_decoder.pt`; the Python chat runtime still uses the decoder-only model, but the browser can switch to this variant.
 
 ## What it does
 
@@ -126,7 +126,6 @@ when the training data uses them, so inference matches training.
 
 ## What is not included
 
-The chat API, browser UI, ONNX export and probe heads use the decoder-only
-`HermitLM`. They do not load this model. ONNX export for the encoder-decoder
-needs a separate wrapper with two inputs and a past decoder state; that work is
-not done here.
+The Python chat API and probe heads use the decoder-only `HermitLM`. The browser does load this
+model through a two-graph ONNX export (`scripts/export_encoder_decoder_onnx.py`), but there is no
+intent probe and no multi-turn decoder cache in the Python API.

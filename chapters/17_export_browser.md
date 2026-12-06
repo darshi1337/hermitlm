@@ -14,12 +14,13 @@ PyTorch is a big workshop full of tools. A browser is a small backpack. To fit t
 
 The result is 9,882,076 bytes instead of 38,232,813 bytes. The model still speaks crab.
 
-The site now exports ten variants, not one. `scripts/build_site_variants.py` calls
-`export_onnx.py --name model-<variant>` for `legacy`, `rope`, `lora`, `qlora`, `ppo`, `dpo`,
-`lora_ppo`, `lora_dpo`, `qlora_ppo` and `qlora_dpo`, quantizes each graph, and exports a matching
-`probe-<variant>.json`. The legacy checkpoint needs `config.use_rope = False` so its learned
+The site now exports eleven variants, not one. `scripts/build_site_variants.py` calls
+`export_onnx.py --name model-<variant>` for the ten decoder-only variants and
+`export_encoder_decoder_onnx.py` for the paired model, quantizes each graph, and exports a matching
+`probe-<variant>.json` where a probe exists. The legacy checkpoint needs `config.use_rope = False` so its learned
 `pos_emb` is restored; the LoRA/QLoRA variants are built by merging adapters into copies of the
-RoPE checkpoint; the PPO/DPO variants are preference-tuned finals. `web/models.json` tells the
+RoPE checkpoint; the PPO/DPO variants are preference-tuned finals. The encoder-decoder uses two
+graphs — encoder and decoder — and has no intent probe. `web/models.json` tells the
 settings dropdown which files to load, and
 `web/asset-manifest.json` carries a SHA-256 for each quantized graph so switching models cannot mix
 cached weights with the wrong probe.

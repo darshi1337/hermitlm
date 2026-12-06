@@ -254,9 +254,12 @@ Watch `eval_loss`. Lower `--lr` to `1e-4` for a small corpus. `scripts/build_seq
 
 ---
 
-## What is not wired in
+## Limits of the browser build
 
-The chat API, browser UI, ONNX export and probe heads still load the decoder-only `HermitLM`. They do not load this model. ONNX export for the encoder-decoder needs a wrapper with two inputs and a decoder state that survives across steps.
+The Python chat API and probe heads still load the decoder-only `HermitLM`. The browser can run this
+model, but through two ONNX graphs (`model-encoder_decoder-encoder.quant.onnx` and
+`model-encoder_decoder-decoder.quant.onnx`) rather than the single-graph path used by the other
+variants. There is no intent probe for it, so the intent chip is disabled when this model is selected.
 
 A full [topic summary](../docs/16-encoder-decoder.md) stays under `docs/`.
 

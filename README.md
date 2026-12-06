@@ -44,6 +44,8 @@ All ten variants share the 3,766-token BPE vocabulary and 512-token window. PPO 
 | **QLoRA + PPO** | 4-bit + scorecard | 0.385 | 453 | `checkpoints/qlora_ppo_final.pt` | Browser + HF |
 | **QLoRA + DPO** | 4-bit + pairs | 0.389 | 283 | `checkpoints/qlora_dpo_final.pt` | Browser + HF |
 
+A separate `checkpoints/encoder_decoder.pt` (12,293,768 params) is trained for paired source→target tasks; it is not part of the browser switcher.
+
 ### Benchmarks
 
 Measured with `lm-evaluation-harness` 0.4.13 through `scripts/bench_lm_eval.py` (ARC-easy, HellaSwag, PIQA, WinoGrande; 200 samples/task; CPU) and onnxruntime CPU timing via `scripts/bench_speed.py` (11-token prompt, 32 greedy tokens). Install the optional dependency with `pip install -r requirements-bench.txt`.

@@ -3,8 +3,8 @@
 The full teaching chapter is [Chapter 8](../chapters/08_encoder_decoder.md).
 
 HermitLM ships a decoder-only chat model. This document describes the optional
-encoder-decoder model that now lives beside it. No checkpoint has been trained
-for this architecture, and the chat runtime still uses the decoder-only model.
+encoder-decoder model that now lives beside it. A checkpoint has been trained and is stored at
+`checkpoints/encoder_decoder.pt`; the chat runtime still uses the decoder-only model.
 
 ## What it does
 
@@ -63,20 +63,24 @@ so the model always predicts the next target token.
 
 ## Training
 
-Create the two JSONL files, then run:
+Create the paired files from the existing chat data, then train:
 
 ```bash
+python scripts/build_seq2seq_data.py
 python scripts/train_encoder_decoder.py \
   --train data/seq2seq_train.jsonl \
   --eval data/seq2seq_eval.jsonl \
   --out checkpoints/encoder_decoder.pt \
   --max-steps 2000 \
   --batch-size 16 \
-  --device cpu
+  --device xpu
 ```
 
-Set `--device xpu` or `--device cuda` when that backend is available. The
-script uses the same warmup plus cosine schedule as the chat trainer. It saves
+`scripts/run_encoder_decoder_train.ps1` runs both commands and writes the full console log to
+`eval_out/encoder_decoder_train.log`; `scripts/log_encoder_decoder_progress.ps1` appends one line per
+minute to `eval_out/encoder_decoder_progress.log`. The shipped run took 69 minutes on the Intel Arc
+XPU: 12,293,768 parameters, eval loss 8.2923 → 0.7846 over 2,000 steps, using 98,990 train pairs and
+5,210 eval pairs. The script uses the same warmup plus cosine schedule as the chat trainer. It saves
 the config and weights together, so this command reloads the model:
 
 ```python

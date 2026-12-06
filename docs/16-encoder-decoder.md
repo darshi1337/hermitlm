@@ -80,7 +80,13 @@ python scripts/train_encoder_decoder.py \
 `eval_out/encoder_decoder_train.log`; `scripts/log_encoder_decoder_progress.ps1` appends one line per
 minute to `eval_out/encoder_decoder_progress.log`. The shipped run took 69 minutes on the Intel Arc
 XPU: 12,293,768 parameters, eval loss 8.2923 → 0.7846 over 2,000 steps, using 98,990 train pairs and
-5,210 eval pairs. The script uses the same warmup plus cosine schedule as the chat trainer. It saves
+5,210 eval pairs.
+
+`scripts/bench_lm_eval.py` and `scripts/bench_speed.py` also cover this checkpoint. On the same four
+lm-eval tasks it scores 0.265 ARC-easy, 0.280 HellaSwag, 0.505 PIQA and 0.445 WinoGrande (mean
+0.374). The adapter treats the task context as the encoder source and the continuation as the decoder
+target, so treat the numbers as indicative rather than directly comparable with decoder-only models.
+CPU greedy decoding runs at about 200 tokens/second from the 49 MB checkpoint. The script uses the same warmup plus cosine schedule as the chat trainer. It saves
 the config and weights together, so this command reloads the model:
 
 ```python

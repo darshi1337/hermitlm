@@ -43,18 +43,19 @@ All ten variants share the 3,766-token BPE vocabulary and 512-token window. PPO 
 | **LoRA + DPO** | adapter + pairs | 0.383 | 208 | `checkpoints/lora_dpo_final.pt` | Browser + HF |
 | **QLoRA + PPO** | 4-bit + scorecard | 0.385 | 453 | `checkpoints/qlora_ppo_final.pt` | Browser + HF |
 | **QLoRA + DPO** | 4-bit + pairs | 0.389 | 283 | `checkpoints/qlora_dpo_final.pt` | Browser + HF |
+| **Encoder-decoder** | paired seq2seq | 0.374 | 200 | `checkpoints/encoder_decoder.pt` | Python only |
 
-A separate `checkpoints/encoder_decoder.pt` (12,293,768 params) is trained for paired source→target tasks; it is not part of the browser switcher.
+A separate `checkpoints/encoder_decoder.pt` (12,293,768 params) is trained for paired source→target tasks; it is not part of the browser switcher. Its eval loss fell 8.2923 → 0.7846 over 2,000 XPU steps.
 
 ### Benchmarks
 
 Measured with `lm-evaluation-harness` 0.4.13 through `scripts/bench_lm_eval.py` (ARC-easy, HellaSwag, PIQA, WinoGrande; 200 samples/task; CPU) and onnxruntime CPU timing via `scripts/bench_speed.py` (11-token prompt, 32 greedy tokens). Install the optional dependency with `pip install -r requirements-bench.txt`.
 
-![lm-eval accuracy across all ten models](assets/benchmark-quality.png)
+![lm-eval accuracy across all eleven models](assets/benchmark-quality.png)
 
 ![ONNX load time and decode throughput](assets/benchmark-speed.png)
 
-All ten sit near chance on general tasks — expected for an 8M model trained on narrow crab chat. Per-task standard error is about ±0.03, so quality differences are within noise; the legacy checkpoint's slightly higher mean is not a reliable win. Raw reports: `eval_out/lm_eval_benchmarks.json` and `eval_out/speed_benchmarks.json`.
+All eleven sit near chance on general tasks — expected for an 8M decoder-only model trained on narrow crab chat; the encoder-decoder scores by reading context as its source and continuation as its target. Per-task standard error is about ±0.03, so quality differences are within noise; the legacy checkpoint's slightly higher mean is not a reliable win. Raw reports: `eval_out/lm_eval_benchmarks.json` and `eval_out/speed_benchmarks.json`.
 
 ## Documentation
 
@@ -84,6 +85,6 @@ The README is an index. Each topic has its own file:
 - [23-chapter textbook](chapters/README.md), starting with [the overview](chapters/00_overview.md).
 - [Fine-tuning chapters 13–16](chapters/13_what_is_finetuning.md) — LoRA, QLoRA, data prep and DPO.
 - [Formula and hyperparameter sheet](chapters/19_glossary_math.md).
-- [Encoder-decoder chapter](chapters/08_encoder_decoder.md) — untrained, with a training command.
+- [Encoder-decoder chapter](chapters/08_encoder_decoder.md) — trained checkpoint, benchmark and training command.
 - [Calibration work status](docs/calibration-improvements.md).
 - [Pre-deploy diagnostics](docs/14-development.md) — `python -m hermitlm.tools.check`.

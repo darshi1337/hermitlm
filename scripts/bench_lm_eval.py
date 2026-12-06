@@ -16,6 +16,7 @@ from lm_eval.api.model import LM
 from lm_eval.api.registry import register_model
 from tokenizers import Tokenizer
 
+from hermitlm.training.encoder_decoder import load_encoder_decoder_checkpoint
 from hermitlm.training.lora import load_adapter
 from hermitlm.training.model import load_model_from_checkpoint
 
@@ -30,6 +31,7 @@ VARIANTS = {
     "lora_dpo": "checkpoints/lora_dpo_final.pt",
     "qlora_ppo": "checkpoints/qlora_ppo_final.pt",
     "qlora_dpo": "checkpoints/qlora_dpo_final.pt",
+    "encoder_decoder": "checkpoints/encoder_decoder.pt",
 }
 ADAPTERS = {
     "lora": "checkpoints/lora_adapter.pt",
@@ -133,6 +135,81 @@ class HermitLMEval(LM):
         return outputs
 
 
+@register_model("hermitlm-encoder-decoder")
+class EncoderDecoderEval(LM):
+    """lm-eval adapter that treats context as source and continuation as target."""
+
+    def __init__(self, checkpoint_path: str = "checkpoints/encoder_decoder.pt", tokenizer_path: str = "data/tokenizer.json"):
+        super().__init__()
+        self.model, _ = load_encoder_decoder_checkpoint(checkpoint_path)
+        self.model = self.model.eval().to("cpu")
+        self.tokenizer = Tokenizer.from_file(tokenizer_path)
+        self.bos_id = self.tokenizer.token_to_id("<|im_start|>")
+        self.eos_id = self.tokenizer.token_to_id("<|im_end|>")
+        self.pad_id = self.tokenizer.token_to_id("<pad>") or 0
+        self.max_src_len = self.model.config.max_seq_len
+        self.max_tgt_len = 128
+
+    @property
+    def eot_token_id(self):
+        return self.eos_id
+
+    @property
+    def tokenizer_name(self):
+        return "hermitlm-byte-bpe"
+
+    def tok_encode(self, string: str) -> list[int]:
+        return self.tokenizer.encode(string).ids
+
+    def tok_decode(self, tokens: list[int]) -> str:
+        return self.tokenizer.decode(tokens)
+
+    def _source(self, text: str) -> torch.Tensor:
+        ids = ([self.bos_id] + self.tok_encode(text) + [self.eos_id])[: self.max_src_len]
+        return torch.tensor([ids], dtype=torch.long)
+
+    def _score(self, source: str, target_ids: list[int]) -> float:
+        src = self._source(source)
+        tgt_ids = [self.bos_id] + target_ids
+        labels = target_ids + [self.eos_id]
+        labels_tensor = torch.tensor([labels], dtype=torch.long)
+        with torch.no_grad():
+            logits, _ = self.model(src, torch.tensor([tgt_ids], dtype=torch.long), targets=labels_tensor)
+        logprobs = F.log_softmax(logits[0].float(), dim=-1)
+        return float(sum(logprobs[i, labels[i]] for i in range(len(labels))))
+
+    def loglikelihood(self, requests):
+        results = []
+        for request in requests:
+            context, continuation = request.args
+            target_ids = self.tok_encode(continuation)[: self.max_tgt_len - 2]
+            results.append((self._score(context, target_ids), True))
+        return results
+
+    def loglikelihood_rolling(self, requests):
+        results = []
+        for request in requests:
+            text = request.args[0]
+            target_ids = self.tok_encode(text)[: self.max_tgt_len - 2]
+            results.append(self._score(text, target_ids))
+        return results
+
+    def generate_until(self, requests):
+        outputs = []
+        for request in requests:
+            context, until = request.args
+            src = self._source(context)
+            with torch.no_grad():
+                ids = self.model.generate(src, max_new_tokens=32, temperature=0.8, top_k=20)[0].tolist()
+            text = self.tok_decode(ids[1:])
+            for stop in until or []:
+                if stop and stop in text:
+                    text = text.split(stop, 1)[0]
+                    break
+            outputs.append(text.strip())
+        return outputs
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--variants", default="legacy,rope,lora,qlora")
@@ -149,7 +226,10 @@ def main():
     for variant in variants:
         started = time.time()
         print(f"\n== {variant} ==", flush=True)
-        model = HermitLMEval(variant=variant, tokenizer_path=args.tokenizer)
+        if variant == "encoder_decoder":
+            model = EncoderDecoderEval(checkpoint_path=VARIANTS[variant], tokenizer_path=args.tokenizer)
+        else:
+            model = HermitLMEval(variant=variant, tokenizer_path=args.tokenizer)
         results = simple_evaluate(
             model=model,
             tasks=tasks,

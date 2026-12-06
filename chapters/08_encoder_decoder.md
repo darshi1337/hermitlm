@@ -250,7 +250,7 @@ python scripts/train_encoder_decoder.py \
 
 Use `--device xpu` or `--device cuda` when that backend is available. The script uses warmup plus cosine decay, AdamW with `β=(0.9, 0.95)` and gradient clipping at 1.0. It saves the config with the weights.
 
-Watch `eval_loss`. Lower `--lr` to `1e-4` for a small corpus. `scripts/build_seq2seq_data.py` converts the existing `input`/`output` chat rows into `source`/`target` pairs; the shipped run used 98,990 train and 5,210 eval pairs for 2,000 steps on the Intel Arc XPU (69 minutes), taking eval loss from 8.2923 to 0.7846.
+Watch `eval_loss`. Lower `--lr` to `1e-4` for a small corpus. `scripts/build_seq2seq_data.py` converts the existing `input`/`output` chat rows into `source`/`target` pairs; the shipped run used 98,990 train and 5,210 eval pairs for 2,000 steps on the Intel Arc XPU (69 minutes), taking eval loss from 8.2923 to 0.7846. Its lm-eval mean is 0.374 with roughly 200 greedy tokens/second on CPU, included in the benchmark charts in the root README.
 
 ---
 

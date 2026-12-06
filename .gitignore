@@ -19,6 +19,7 @@ checkpoints/*
 !checkpoints/*_final.pt
 !checkpoints/*_decision_probe.pt
 !checkpoints/*_decision_tool_probe.pt
+!checkpoints/encoder_decoder.pt
 !checkpoints/legacy_absolute/
 !checkpoints/legacy_absolute/*
 # intermediate / optional-stage checkpoints

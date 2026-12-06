@@ -8,9 +8,11 @@ Example:
 """
 
 import argparse
+import json
 import math
 import os
 import random
+import time
 
 import torch
 from tokenizers import Tokenizer
@@ -19,6 +21,20 @@ from torch.utils.data import DataLoader
 from hermitlm.config import EncoderDecoderConfig
 from hermitlm.training.encoder_decoder import EncoderDecoderLM, save_encoder_decoder
 from hermitlm.training.seq2seq_dataset import Seq2SeqDataset, collate_seq2seq
+
+STATUS_PATH = os.getenv("HERMIT_ENCODER_STATUS", os.path.join("eval_out", "encoder_decoder_status.json"))
+
+
+def write_status(**fields) -> None:
+    """Atomically write progress for the minute-by-minute monitor."""
+    parent = os.path.dirname(STATUS_PATH)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    payload = {"updated_at": time.time(), "updated_iso": time.strftime("%Y-%m-%dT%H:%M:%S"), **fields}
+    tmp = STATUS_PATH + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle)
+    os.replace(tmp, STATUS_PATH)
 
 
 def get_lr(step: int, args) -> float:
@@ -96,6 +112,12 @@ def main() -> None:
 
     model = EncoderDecoderLM(config).to(device)
     print(model.param_summary(), flush=True)
+    started = time.time()
+    write_status(
+        stage="encoder_decoder", status="running", step=0, max_steps=args.max_steps,
+        progress=0.0, device=str(device), params=model.param_count(),
+        train_rows=len(train_set), started_at=started,
+    )
 
     eval_loader = None
     if args.eval:
@@ -131,6 +153,7 @@ def main() -> None:
 
         if step % 50 == 0 or step == args.max_steps - 1:
             message = f"step {step}/{args.max_steps} loss={loss.item():.4f} lr={lr:.2e}"
+            eval_loss = None
             if eval_loader is not None:
                 model.eval()
                 total, count = 0.0, 0
@@ -142,8 +165,20 @@ def main() -> None:
                         total += float(e_loss) * e_src.size(0)
                         count += e_src.size(0)
                 model.train()
-                message += f" eval_loss={total / max(1, count):.4f}"
+                eval_loss = total / max(1, count)
+                message += f" eval_loss={eval_loss:.4f}"
             print(message, flush=True)
+
+            elapsed = time.time() - started
+            write_status(
+                stage="encoder_decoder", status="running", step=step,
+                max_steps=args.max_steps, progress=step / args.max_steps,
+                lr=lr, train_loss=float(loss.item()), eval_loss=eval_loss,
+                device=str(device), params=model.param_count(),
+                train_rows=len(train_set), elapsed_sec=elapsed,
+                eta_sec=(elapsed / max(1, step)) * (args.max_steps - step),
+                started_at=started,
+            )
 
         if (step + 1) % args.save_interval == 0 and (step + 1) < args.max_steps:
             partial = args.out.replace(".pt", f"_step{step + 1}.pt")
@@ -151,7 +186,17 @@ def main() -> None:
 
     save_encoder_decoder(model, args.out)
     print(f"saved {args.out}", flush=True)
+    write_status(
+        stage="encoder_decoder", status="complete", step=args.max_steps,
+        max_steps=args.max_steps, progress=1.0, device=str(device),
+        params=model.param_count(), train_rows=len(train_set),
+        elapsed_sec=time.time() - started, eta_sec=0.0, started_at=started,
+    )
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as exc:
+        write_status(stage="encoder_decoder", status="failed", error=repr(exc))
+        raise

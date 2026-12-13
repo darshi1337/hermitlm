@@ -245,6 +245,18 @@ For a 512-token prompt, one head computes a 512 by 512 score matrix. That is 262
 
 Eight heads compute eight such matrices. The work grows with the square of the sequence length. That is why long prompts cost more than short ones, even when the model is tiny.
 
+## Attention visualization
+
+`Attention` can retain its softmax weights when `HermitConfig.record_attention = True`. `scripts/visualize_attention.py` loads a checkpoint, runs one prompt and draws every layer × head as a heatmap:
+
+```bash
+python scripts/visualize_attention.py --prompt "are you okay crab" --output assets/attention-all.png
+```
+
+![Attention heatmaps for six layers and eight heads](../assets/attention-all.png)
+
+Each panel is a T × T matrix, where T is the prompt length in tokens: row `i` is the query position, column `j` the key position. Bright cells show where a head looks. Dark upper-right triangles confirm the causal mask is working. The image is generated from the shipped RoPE checkpoint, so it shows what the trained crab actually attends to rather than a toy diagram.
+
 ## Math and calculations
 
 ### Multi-head split

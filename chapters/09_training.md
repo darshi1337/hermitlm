@@ -300,7 +300,11 @@ $$ \Large \text{perplexity} = 1.9364 $$
 
 Many training guides use bfloat16 mixed precision. Forward passes run in half precision while master weights stay in float32. This halves memory and speeds up matrix math. Our 8M model fits in float32 on CPU, so the SFT loop stays simple.
 
-Gradient accumulation simulates a larger batch. Four passes with batch 8 and one optimizer step act like batch 32. Our batch already holds 32 rows, so we skip it.
+Label smoothing is available but off by default. Set `TrainConfig.label_smoothing` or the environment variable `HERMIT_LABEL_SMOOTHING=0.1` to spread a tenth of the target mass over the other vocabulary items, as in the Annotated Transformer. The shipped checkpoint used the default `0.0`; `compute_loss` forwards the setting to `F.cross_entropy` for both training and evaluation.
+
+Gradient accumulation simulates a larger batch. Four passes with batch 8 and one optimizer step act like batch 32. `TrainConfig.grad_accum` defaults to 1 (the shipped behaviour); set `HERMIT_GRAD_ACCUM=4` to accumulate four microbatches. `train.py` divides each microbatch loss by the accumulation count, calls `backward()` on every microbatch, then clips and steps the optimizer once per group. This keeps peak memory low while making the update equivalent to the larger batch.
+
+Checkpoint averaging is also available. `scripts/average_checkpoints.py --out checkpoints/model_averaged.pt step_27000.pt step_26000.pt` folds the last k checkpoints into one model with the same state-dict schema. It is a cheap ensembling trick; the averaged model must still be re-evaluated and its probes refitted before replacing a shipped checkpoint.
 
 Overfitting appears when training loss falls but replies get worse. Watch eval loss every 200 steps. Stop when eval loss rises while train loss keeps falling.
 

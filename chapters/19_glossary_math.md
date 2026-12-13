@@ -361,6 +361,11 @@ $$ \Large \mathcal{L}_{\text{DPO}} = -\log\sigma\left(\beta\,(r_\pi - r_{\text{r
 | **Warmup** | Linearly increasing learning rate at the start. |
 | **Cosine decay** | Slowly lowering the learning rate with a cosine curve. |
 | **Temperature** | Divides logits to sharpen or flatten sampling. |
+| **KV cache** | Stored keys and values from earlier tokens so generation does not recompute them. |
+| **Label smoothing** | Spreads a little target mass over other vocabulary items. |
+| **Gradient accumulation** | Several microbatches share one optimizer step to emulate a larger batch. |
+| **Beam search** | Keeps the top k partial sequences by cumulative log-probability. |
+| **Checkpoint averaging** | Element-wise mean of the last k checkpoints, used as a cheap ensemble. |
 | **Batch prior (L0)** | Mean predicted class probability over an unlabelled pool; subtracted as `λ log π` to undo label bias. |
 | **Option rotation** | Repeats a multiple-choice prompt with the classes assigned to different letters and averages the result. |
 | **p_yes** | Calibrated probability that a message is out of scope; replaces the ad-hoc confused flag. |

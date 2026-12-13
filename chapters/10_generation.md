@@ -34,11 +34,11 @@ flowchart TD
 
 ## The KV cache idea
 
-Generation recomputes the whole prompt at every step. Token 500 has already been processed 499 times. Each pass rebuilds keys and values for tokens that never change.
+A naive generator recomputes the whole prompt at every step. Token 500 has already been processed 499 times. Each pass rebuilds keys and values for tokens that never change.
 
-A KV cache stores those keys and values once. The next step computes only the new token and appends its pair. Many production engines use this trick.
+A KV cache stores rotated keys and values once. The next step computes only the new query and appends its pair. HermitLM now does this through `forward_step(idx, past)`, which returns fresh logits and the new cache. `generate(..., use_cache=True)` primes the cache one prompt token at a time, then feeds only the sampled token on each later step. Passing `use_cache=False` keeps the old full-recompute path for comparison.
 
-HermitLM does not cache. The model is 8M parameters and prompts cap at 512 tokens. The extra work stays small, and the code is easier to read.
+Because RoPE rotates keys by absolute position, the cache must remember each key's position. `RotaryEmbedding.forward(q, k, start_pos)` slices cos/sine from `start_pos`, so a cached single-token query at position `t` is rotated correctly against keys stored from positions `0..t-1`. The two paths produce identical logits up to floating-point rounding; `tests/test_kv_cache.py` checks this and checks that cached and uncached generation return the same tokens with a fixed seed.
 
 ## The Python sampling loop
 
@@ -255,6 +255,22 @@ The API's `/chat/stream` is different. It streams **whitespace-split words** aft
 Tool results get one `data:` prefix per line (`api.py:258-262`). The stream ends with `data: [DONE]`.
 
 ---
+
+## Beam search
+
+Sampling takes one path through the tree of possible replies. Beam search keeps several paths open. At each step, every active beam is extended by its best `beam_size` next tokens, and the candidate sequences are ranked by cumulative log-probability divided by length:
+
+$$ \Large \text{score}(y) = \frac{\sum_t \log p(y_t \mid y_{<t}, x)}{|y|^{\alpha}} $$
+
+`hermitlm/training/beam_search.py` implements this with `beam_generate(model, idx, max_new_tokens, beam_size, length_penalty, temperature)`. `beam_size = 1` with `temperature = 1.0` matches greedy decoding; larger beams explore alternatives that a single sample would miss. The function stops when the best finished beam outranks every unfinished one.
+
+| Method | Paths kept | Deterministic | Cost |
+|---|---:|---|---|
+| Greedy / temperature sample | 1 | only with `top_k=0` and a fixed seed | lowest |
+| Best-of-N | N full replies | no | N× generation |
+| Beam search | `beam_size` partial replies | yes | `beam_size`× forward passes |
+
+Beam search is not exposed in the browser; it is a Python-side experiment. `tests/test_beam_search.py` checks the greedy equivalence and shape.
 
 ## Math and calculations
 

@@ -69,13 +69,14 @@ def get_lr(step, config):
 
     return config.min_lr + (config.learning_rate - config.min_lr) * coeff
 
-def compute_loss(logits, targets, mask):
+def compute_loss(logits, targets, mask, label_smoothing=0.0):
     vocab_size = logits.size(-1)
 
     loss = torch.nn.functional.cross_entropy(
         logits.view(-1, vocab_size),
         targets.view(-1),
-        reduction="none"
+        reduction="none",
+        label_smoothing=label_smoothing,
     )
 
     loss = (loss * mask.view(-1)).sum() / mask.sum()
@@ -111,7 +112,7 @@ def check_token_ids(x, vocab_size, split):
         )
 
 @torch.no_grad()
-def evaluate(model, loader, device, max_batches=50):
+def evaluate(model, loader, device, max_batches=50, label_smoothing=0.0):
     model.eval()
     total_loss, n = 0, 0
 
@@ -125,7 +126,7 @@ def evaluate(model, loader, device, max_batches=50):
 
         check_token_ids(x, model.config.vocab_size, "eval")
         logits, _ = model(x)
-        loss = compute_loss(logits, y, mask)
+        loss = compute_loss(logits, y, mask, label_smoothing)
 
         total_loss += loss.item()
         n += 1
@@ -139,6 +140,8 @@ def train():
     mc = HermitConfig()
     tc = TrainConfig()
     tc.device = TRAIN_DEVICE
+    tc.label_smoothing = float(os.getenv("HERMIT_LABEL_SMOOTHING", tc.label_smoothing))
+    tc.grad_accum = int(os.getenv("HERMIT_GRAD_ACCUM", tc.grad_accum))
 
     device = get_device(tc)
     torch.manual_seed(tc.seed)
@@ -211,6 +214,8 @@ def train():
     print(f"{'Step':>6} | {'LR':>10} | {'Train':>10} | {'Eval':>10} | {'Beta':>13} | {'Time':>8}")
     print("-" * 70)
 
+    micro = 0
+    accumulated = 0.0
     while step < tc.max_steps:
         for x, y, mask in train_loader:
             if step >= tc.max_steps:
@@ -226,30 +231,38 @@ def train():
             for pg in optimizer.param_groups:
                 pg["lr"] = lr
 
-            # ── Forward ──
+            # ── Forward / backward (one microbatch) ──
             if use_amp:
                 assert scaler is not None
                 with torch.cuda.amp.autocast():
                     logits, _ = model(x)
-                    loss = compute_loss(logits, y, mask)
+                    raw_loss = compute_loss(logits, y, mask, tc.label_smoothing)
+                scaler.scale(raw_loss / tc.grad_accum).backward()
+            else:
+                logits, _ = model(x)
+                raw_loss = compute_loss(logits, y, mask, tc.label_smoothing)
+                (raw_loss / tc.grad_accum).backward()
 
-                scaler.scale(loss).backward()
+            accumulated += float(raw_loss.item())
+            micro += 1
+            if micro < tc.grad_accum:
+                continue
+
+            # ── Optimizer step after grad_accum microbatches ──
+            if use_amp:
+                assert scaler is not None
                 scaler.unscale_(optimizer)
                 torch.nn.utils.clip_grad_norm_(model.parameters(), tc.grad_clip)
                 scaler.step(optimizer)
                 scaler.update()
-
             else:
-                logits, _ = model(x)
-                loss = compute_loss(logits, y, mask)
-
-                loss.backward()
                 torch.nn.utils.clip_grad_norm_(model.parameters(), tc.grad_clip)
                 optimizer.step()
-
             optimizer.zero_grad(set_to_none=True)
 
-            losses.append(loss.item())
+            losses.append(accumulated / micro)
+            accumulated = 0.0
+            micro = 0
 
             # ── Logging ──
             if step % 100 == 0:
@@ -268,6 +281,7 @@ def train():
                     eval_loss=last_eval,
                     best_eval=best_eval if math.isfinite(best_eval) else None,
                     beta_range=beta_range(),
+                    grad_accum=tc.grad_accum,
                     elapsed_sec=elapsed,
                     eta_sec=eta,
                     device=str(device),
@@ -278,7 +292,7 @@ def train():
 
             # ── Eval ──
             if step > 0 and step % tc.eval_interval == 0:
-                el = evaluate(model, eval_loader, device)
+                el = evaluate(model, eval_loader, device, label_smoothing=tc.label_smoothing)
                 last_eval = el
                 avg_train = sum(losses[-tc.eval_interval:]) / min(len(losses), tc.eval_interval)
                 elapsed = time.time() - t0
@@ -307,6 +321,7 @@ def train():
                     best_eval=best_eval if math.isfinite(best_eval) else None,
                     last_eval_step=step,
                     beta_range=beta_range(),
+                    grad_accum=tc.grad_accum,
                     elapsed_sec=elapsed,
                     eta_sec=(elapsed / max(1, step)) * (tc.max_steps - step),
                     device=str(device),

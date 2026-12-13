@@ -41,11 +41,11 @@ class RotaryEmbedding(nn.Module):
         self.register_buffer("cos_cached", emb.cos(), persistent=False)
         self.register_buffer("sin_cached", emb.sin(), persistent=False)
 
-    def forward(self, q, k):
+    def forward(self, q, k, start_pos: int = 0):
         """Apply RoPE to q and k of shape (batch, heads, seq_len, head_dim)."""
         seq_len = q.size(-2)
-        cos = self.cos_cached[:seq_len].to(dtype=q.dtype)
-        sin = self.sin_cached[:seq_len].to(dtype=q.dtype)
+        cos = self.cos_cached[start_pos : start_pos + seq_len].to(dtype=q.dtype)
+        sin = self.sin_cached[start_pos : start_pos + seq_len].to(dtype=q.dtype)
 
         q_rot = (q * cos) + (rotate_half(q) * sin)
         k_rot = (k * cos) + (rotate_half(k) * sin)
@@ -62,8 +62,10 @@ class Attention(nn.Module):
         self.out = nn.Linear(config.d_model, config.d_model)
         self.dropout = nn.Dropout(config.dropout)
         self.rotary = RotaryEmbedding(self.head_dim, config.max_seq_len) if config.use_rope else None
+        self.record_attention = getattr(config, "record_attention", False)
+        self.attn_weights = None
 
-    def forward(self, x, mask=None):
+    def forward(self, x, mask=None, past=None, use_cache=False):
         B, T, C = x.shape
 
         qkv = self.qkv(x).view(B, T, 3, self.n_heads, self.head_dim)
@@ -72,8 +74,13 @@ class Attention(nn.Module):
         q, k, v = qkv[0], qkv[1], qkv[2]
 
         # Position enters here: rotate queries and keys by their seat index.
+        start_pos = past[0].size(2) if past is not None else 0
         if self.rotary is not None:
-            q, k = self.rotary(q, k)
+            q, k = self.rotary(q, k, start_pos=start_pos)
+
+        if past is not None:
+            k = torch.cat((past[0], k), dim=2)
+            v = torch.cat((past[1], v), dim=2)
 
         attn = (q @ k.transpose(-2, -1)) / math.sqrt(self.head_dim)
 
@@ -81,12 +88,17 @@ class Attention(nn.Module):
             attn = attn.masked_fill(~mask, float("-inf"))
 
         attn = F.softmax(attn, dim=-1)
+        if self.record_attention:
+            self.attn_weights = attn.detach()
         attn = self.dropout(attn)
 
         out = attn @ v
         out = out.transpose(1, 2).contiguous().view(B, T, C)
 
-        return self.out(out)
+        out = self.out(out)
+        if use_cache:
+            return out, (k, v)
+        return out
 
 class FFN(nn.Module):
     def __init__(self, config):
@@ -117,9 +129,12 @@ class Block(nn.Module):
         self.norm2 = nn.LayerNorm(config.d_model)
         self.ffn = FFN(config)
 
-    def forward(self, x, mask=None):
-        x = x + self.attn(self.norm1(x), mask)
+    def forward(self, x, mask=None, past=None, use_cache=False):
+        attn_out, present = self.attn(self.norm1(x), mask, past, use_cache=True)
+        x = x + attn_out
         x = x + self.ffn(self.norm2(x))
+        if use_cache:
+            return x, present
         return x
 
 class HermitLM(nn.Module):
@@ -227,39 +242,59 @@ class HermitLM(nn.Module):
         logits = self.lm_head(self.norm(x))
         return logits, torch.stack(hidden, dim=2)
 
+    def forward_step(self, idx, past=None):
+        """One token per block with optional KV cache; returns logits and new cache."""
+        x = self._embed(idx)
+        past = past if past is not None else [None] * len(self.blocks)
+        presents = []
+        for block, cached in zip(self.blocks, past):
+            x, present = block(x, mask=None, past=cached, use_cache=True)
+            presents.append(present)
+        return self.lm_head(self.norm(x)), presents
+
+    @staticmethod
+    def _sample(logits, temperature, top_k):
+        # Sampling is tiny (one vocab vector per step). Doing it on CPU avoids
+        # flaky Level Zero errors on Intel XPU and keeps generation identical.
+        sample_logits = logits.float().cpu() / temperature
+        if top_k > 0:
+            v, _ = torch.topk(sample_logits, min(top_k, sample_logits.size(-1)))
+            sample_logits = torch.where(
+                sample_logits < v[:, [-1]],
+                torch.full_like(sample_logits, float("-inf")),
+                sample_logits,
+            )
+        probs = F.softmax(sample_logits, dim=-1)
+        next_cpu = torch.multinomial(probs, num_samples=1)
+        return next_cpu, next_cpu.to(logits.device)
+
     @torch.no_grad()
-    def generate(self, idx, max_new_tokens=64, temperature=0.8, top_k=50):
+    def generate(self, idx, max_new_tokens=64, temperature=0.8, top_k=50, use_cache=True):
         was_training = self.training
         self.eval()
 
         try:
+            context = idx[:, -self.config.max_seq_len :]
+            if use_cache:
+                past = None
+                for position in range(context.size(1)):
+                    logits, past = self.forward_step(context[:, position : position + 1], past)
+            else:
+                logits, _ = self(context)
+                past = None
+
             for _ in range(max_new_tokens):
-                idx_cond = idx[:, -self.config.max_seq_len:]
-
-                logits, _ = self(idx_cond)
-
-                # Sampling is tiny (one vocab vector per step). Doing it on
-                # CPU avoids flaky Level Zero errors on Intel XPU and keeps
-                # generation identical across backends.
-                sample_logits = logits[:, -1, :].float().cpu() / temperature
-
-                if top_k > 0:
-                    v, _ = torch.topk(sample_logits, min(top_k, sample_logits.size(-1)))
-                    # torch.where rather than in-place masked assignment.
-                    sample_logits = torch.where(
-                        sample_logits < v[:, [-1]],
-                        torch.full_like(sample_logits, float("-inf")),
-                        sample_logits,
-                    )
-
-                probs = F.softmax(sample_logits, dim=-1)
-                next_cpu = torch.multinomial(probs, num_samples=1)
-                next_id = next_cpu.to(idx.device)
-
+                next_cpu, next_id = self._sample(logits[:, -1, :], temperature, top_k)
                 idx = torch.cat([idx, next_id], dim=1)
 
                 if next_cpu.numel() == 1 and int(next_cpu.item()) == self.config.eos_id:
                     break
+
+                if use_cache:
+                    logits, past = self.forward_step(next_id, past)
+                else:
+                    idx_cond = idx[:, -self.config.max_seq_len :]
+                    logits, _ = self(idx_cond)
         finally:
             self.train(was_training)
 

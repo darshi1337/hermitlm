@@ -17,6 +17,9 @@ class HermitConfig:
     # False only for the legacy pre-RoPE checkpoint, which stores pos_emb.
     use_rope: bool = True
 
+    # Used by scripts/visualize_attention.py to retain softmax weights.
+    record_attention: bool = False
+
     pad_id: int = 0
     bos_id: int = 1
     eos_id: int = 2
@@ -62,6 +65,10 @@ class TrainConfig:
 
     weight_decay: float = 0.1
     grad_clip: float = 1.0
+
+    # 0.0 is the shipped behaviour; 0.1 mirrors the Annotated Transformer.
+    label_smoothing: float = 0.0
+    grad_accum: int = 1
 
     eval_interval: int = 200
     save_interval: int = 1000

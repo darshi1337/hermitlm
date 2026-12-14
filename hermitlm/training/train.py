@@ -140,6 +140,9 @@ def train():
     mc = HermitConfig()
     tc = TrainConfig()
     tc.device = TRAIN_DEVICE
+    tc.output_dir = os.getenv("HERMIT_OUTPUT_DIR", tc.output_dir)
+    tc.max_steps = int(os.getenv("HERMIT_MAX_STEPS", tc.max_steps))
+    tc.batch_size = int(os.getenv("HERMIT_BATCH_SIZE", tc.batch_size))
     tc.label_smoothing = float(os.getenv("HERMIT_LABEL_SMOOTHING", tc.label_smoothing))
     tc.grad_accum = int(os.getenv("HERMIT_GRAD_ACCUM", tc.grad_accum))
 

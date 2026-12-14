@@ -306,6 +306,19 @@ Gradient accumulation simulates a larger batch. Four passes with batch 8 and one
 
 Checkpoint averaging is also available. `scripts/average_checkpoints.py --out checkpoints/model_averaged.pt step_27000.pt step_26000.pt` folds the last k checkpoints into one model with the same state-dict schema. It is a cheap ensembling trick; the averaged model must still be re-evaluated and its probes refitted before replacing a shipped checkpoint.
 
+### Full SFT experiment matrix
+
+Four 32,000-step runs on the Intel Arc XPU compared the shipped defaults against the new flags. Each used its own output directory under `checkpoints/experiments/`; no shipped checkpoint was overwritten. Best checkpoints were re-evaluated with label smoothing off so the numbers are comparable.
+
+| Run | Smoothing | Accum | Eval loss | lm-eval mean | Time |
+|---|---:|---:|---:|---:|---:|
+| baseline | 0.0 | 1 | 0.6602 | 0.395 | 95 min |
+| label smoothing | 0.1 | 1 | 0.7499 | 0.389 | 81 min |
+| accumulation | 0.0 | 4 | **0.6596** | **0.415** | 95 min |
+| both | 0.1 | 4 | 0.7488 | 0.404 | 97 min |
+
+Label smoothing clearly hurt this tiny model. Accumulation gave a marginal improvement in both metrics, but the per-task standard error is about ±0.03, so treat it as a small positive rather than a proven win. Raw reports are in `eval_out/experiments/` and `eval_out/sft_experiments_benchmark.json`.
+
 Overfitting appears when training loss falls but replies get worse. Watch eval loss every 200 steps. Stop when eval loss rises while train loss keeps falling.
 
 ## How to read a loss curve

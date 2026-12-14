@@ -32,6 +32,10 @@ VARIANTS = {
     "qlora_ppo": "checkpoints/qlora_ppo_final.pt",
     "qlora_dpo": "checkpoints/qlora_dpo_final.pt",
     "encoder_decoder": "checkpoints/encoder_decoder.pt",
+    "exp_baseline": "checkpoints/experiments/baseline/best_model.pt",
+    "exp_ls01": "checkpoints/experiments/ls01/best_model.pt",
+    "exp_acc4": "checkpoints/experiments/acc4/best_model.pt",
+    "exp_ls01_acc4": "checkpoints/experiments/ls01_acc4/best_model.pt",
 }
 ADAPTERS = {
     "lora": "checkpoints/lora_adapter.pt",
